@@ -2,7 +2,7 @@ import { storeConfig, fullName } from '../data/storeConfig.js'
 import { hasWhatsApp, whatsappLink } from '../utils/whatsapp.js'
 
 export default function FloatingWhatsApp() {
-  if (!hasWhatsApp) return null
+  if (!hasWhatsApp()) return null
   return (
     <a className="wa-float" href={whatsappLink(`Hello ${fullName}!\nI would like to know more about your handmade flowers.`)}
       target="_blank" rel="noreferrer" aria-label={`Chat with ${storeConfig.brandName} on WhatsApp`}>

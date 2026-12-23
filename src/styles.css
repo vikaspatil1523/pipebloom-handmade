@@ -143,3 +143,5 @@ ul,ol{list-style:none;margin:0;padding:0}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(max-width:360px){.header{padding:6px 8px;gap:4px}.header .logo{gap:6px}.header .logo b{font-size:21px}.header .logo img{width:28px;height:28px}.logo small::before,.logo small::after{width:12px}.bottom-nav a{font-size:10px}}
+
+.loading{display:grid;place-items:center;min-height:70vh;margin:0;font:italic 500 20px var(--serif);color:var(--primary)}

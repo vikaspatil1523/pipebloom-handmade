@@ -33,7 +33,7 @@ export default function Checkout() {
     if (clean.address.length < 10) found.address = 'Please enter your full delivery address.'
     if (!/^[1-9]\d{5}$/.test(clean.pincode)) found.pincode = 'Enter a 6-digit PIN code.'
     setErrors(found)
-    if (Object.keys(found).length || !hasWhatsApp) return
+    if (Object.keys(found).length || !hasWhatsApp()) return
     const message = orderMessage(lines, subtotal, clean)
     openWhatsApp(message)
     setSent(whatsappLink(message))
@@ -58,10 +58,10 @@ export default function Checkout() {
           {field('address', 'Delivery address', { rows: 3, autoComplete: 'street-address' }, 'textarea')}
           {field('pincode', 'PIN code', { inputMode: 'numeric', maxLength: 6, autoComplete: 'postal-code' })}
           {field('note', 'Gift message or note (optional)', { rows: 2 }, 'textarea')}
-          {!hasWhatsApp && (
+          {!hasWhatsApp() && (
             <p className="warning" role="alert">Online ordering isn’t switched on yet. Please email {storeConfig.contactEmail}.</p>
           )}
-          <button className="btn large block" disabled={!hasWhatsApp}>Send order on WhatsApp</button>
+          <button className="btn large block" disabled={!hasWhatsApp()}>Send order on WhatsApp</button>
           {sent && (
             <div className="confirm" role="status" ref={(el) => el?.scrollIntoView({ block: 'nearest' })}>
               <h3>Almost done!</h3>

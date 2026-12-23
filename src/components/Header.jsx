@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ChevronDown, Heart, Menu, Search, ShoppingBag, X } from 'lucide-react'
 import Logo from './Logo.jsx'
 import Panel from './Panel.jsx'
-import { categories } from '../data/products.js'
+import { categories } from '../data/catalog.js'
 import { useStore } from '../context/StoreContext.jsx'
 import { href } from '../utils/router.js'
 

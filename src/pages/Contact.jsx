@@ -8,7 +8,7 @@ export default function Contact() {
     <div className="section page">
       <SectionHeading as="h1" title="Say Hello" subtitle="Custom colours, gifting ideas or a question about your order" />
       <div className="contact">
-        {hasWhatsApp && (
+        {hasWhatsApp() && (
           <a href={whatsappLink(`Hello ${fullName}!`)} target="_blank" rel="noreferrer"><MessageCircle /><b>WhatsApp</b><span>Chat with us</span></a>
         )}
         <a href={storeConfig.instagramUrl} target="_blank" rel="noreferrer"><Instagram /><b>Instagram</b><span>{storeConfig.instagramHandle}</span></a>

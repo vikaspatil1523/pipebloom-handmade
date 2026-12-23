@@ -6,7 +6,7 @@ import SectionHeading from '../components/SectionHeading.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import SmartImage from '../components/SmartImage.jsx'
 import Newsletter from '../components/Newsletter.jsx'
-import { products, categories } from '../data/products.js'
+import { products, categories, collection } from '../data/catalog.js'
 import { storeConfig, fullName } from '../data/storeConfig.js'
 import { href } from '../utils/router.js'
 import { openWhatsApp } from '../utils/whatsapp.js'
@@ -14,8 +14,8 @@ import { useStore } from '../context/StoreContext.jsx'
 
 export default function Home() {
   const { notify } = useStore()
-  const best = products.filter((p) => p.isBestSeller).slice(0, 4)
-  const fresh = products.filter((p) => p.isNewArrival).slice(0, 4)
+  const best = collection('isBestSeller').slice(0, 4)
+  const fresh = collection('isNewArrival').slice(0, 4)
   const featured = products.filter((p) => p.featured).slice(0, 4)
   const { story, reviews } = storeConfig
 
@@ -40,7 +40,7 @@ export default function Home() {
         <Reveal className="section">
           <SectionHeading title="OUR BESTSELLERS" subtitle="Handmade floral gifts for every occasion" />
           <div className="grid">{best.map((p) => <ProductCard key={p.id} product={p} />)}</div>
-          <p className="more"><a className="btn outline" href={href('/shop')}>VIEW ALL PRODUCTS</a></p>
+          <p className="more"><a className="btn outline" href={href('/best-sellers')}>VIEW ALL BEST SELLERS</a></p>
         </Reveal>
       )}
 

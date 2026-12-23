@@ -1,0 +1,69 @@
+import { useState } from 'react'
+import { saveSettings, uploadImage } from '../api.js'
+import { ImageField, preparing, STILL_PREPARING } from '../ui.jsx'
+
+export default function StoreSettings({ data, run, fail }) {
+  const s = data.settings
+  const [form, setForm] = useState(() => s && { ...s, announcements: s.announcements.join('\n') })
+  const [logo, setLogo] = useState(() => s && { url: s.logo })
+  const [hero, setHero] = useState(() => s && { url: s.hero_image })
+  const [busy, setBusy] = useState(false)
+  if (!s) return <p className="a-msg error">Settings are missing. Run supabase/01_setup.sql again.</p>
+
+  const input = (key, label, props = {}) => (
+    <label>{label}<input value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} {...props} /></label>
+  )
+
+  const save = async (e) => {
+    e.preventDefault()
+    if (preparing) return fail(STILL_PREPARING)
+    const number = form.whatsapp_number.replace(/\D/g, '')
+    const instagram = form.instagram_url.trim()
+    const email = form.contact_email.trim()
+    if (!form.brand_name.trim()) return fail('Enter the brand name.')
+    if (!/^\d{10,15}$/.test(number)) return fail('WhatsApp number needs the country code, e.g. +91 8591681621.')
+    if (!/^https:\/\/(www\.)?instagram\.com\/[\w.]+\/?/.test(instagram)) return fail('Instagram URL should look like https://www.instagram.com/yourname/')
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Check the contact email.')
+    if (!logo || !hero) return fail('A logo and a banner image are required.')
+    setBusy(true)
+    await run(async () => {
+      const send = async (item, name) => (item.blob ? uploadImage(item.blob, 'branding', name) : item.url)
+      const [logoUrl, heroUrl] = [await send(logo, 'logo'), await send(hero, 'banner')]
+      await saveSettings({
+        brand_name: form.brand_name.trim(), whatsapp_number: number, instagram_url: instagram, contact_email: email,
+        announcements: form.announcements.split('\n').map((x) => x.trim()).filter(Boolean),
+        free_shipping_above: Math.max(0, Math.floor(Number(form.free_shipping_above)) || 0),
+        hero_heading: form.hero_heading.trim(), hero_highlight: form.hero_highlight.trim(), hero_description: form.hero_description.trim(),
+        logo: logoUrl, hero_image: heroUrl,
+      })
+      setLogo({ url: logoUrl }); setHero({ url: heroUrl })
+    }, 'Settings saved. The website shows them on its next load.')
+    setBusy(false)
+  }
+
+  return (
+    <>
+      <div className="a-head"><h1>Store Settings</h1></div>
+      <form className="a-form" onSubmit={save} noValidate>
+        <section className="a-box a-grid">
+          <h2>Store</h2>
+          {input('brand_name', 'Brand name', { maxLength: 60 })}
+          {input('whatsapp_number', 'WhatsApp number (with country code)', { inputMode: 'tel' })}
+          {input('instagram_url', 'Instagram URL', { type: 'url' })}
+          {input('contact_email', 'Contact email', { type: 'email' })}
+          <label className="wide">Announcement bar (one message per line)<textarea rows={3} value={form.announcements} onChange={(e) => setForm({ ...form, announcements: e.target.value })} /></label>
+          {input('free_shipping_above', 'Free shipping above (₹, 0 hides it)', { type: 'number', min: 0 })}
+        </section>
+        <section className="a-box a-grid">
+          <h2>Homepage banner</h2>
+          {input('hero_heading', 'Heading')}
+          {input('hero_highlight', 'Highlighted last word')}
+          <label className="wide">Description<textarea rows={2} value={form.hero_description} onChange={(e) => setForm({ ...form, hero_description: e.target.value })} /></label>
+          <div className="wide"><ImageField label="Hero image" value={hero} onChange={setHero} library={['images/banners/pastel-bouquet-banner.webp']} onError={fail} /></div>
+          <div className="wide"><ImageField label="Store logo" value={logo} onChange={setLogo} library={['images/logo.svg']} onError={fail} /></div>
+        </section>
+        <div className="a-row end"><button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Save settings'}</button></div>
+      </form>
+    </>
+  )
+}

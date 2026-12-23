@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import AnnouncementBar from './components/AnnouncementBar.jsx'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
@@ -15,22 +15,45 @@ import Wishlist from './pages/Wishlist.jsx'
 import About from './pages/About.jsx'
 import Contact from './pages/Contact.jsx'
 import NotFound from './pages/NotFound.jsx'
+import BestSellers from './pages/BestSellers.jsx'
+import { useCatalog } from './data/catalog.js'
 import { useRoute } from './utils/router.js'
 import { useStore } from './context/StoreContext.jsx'
 import { storeConfig, fullName } from './data/storeConfig.js'
+
+// The admin panel is downloaded only when someone opens it.
+const AdminApp = lazy(() => import('./admin/AdminApp.jsx'))
+// Password-reset emails return with tokens in the address; send those to the admin panel.
+const fromAuthEmail = /^#(access_token|error)=/.test(window.location.hash)
 
 export default function App() {
   const { path, query } = useRoute()
   const { toast } = useStore()
   const [search, setSearch] = useState(false)
+  const { ready, version } = useCatalog()
+  // The sign-in library clears the tokens from the address, so stay in the admin
+  // panel until it has moved to one of its own pages.
+  const authReturn = useRef(fromAuthEmail)
+  const adminPath = path === '/admin' || path.startsWith('/admin/')
+  if (adminPath) authReturn.current = false
+  const admin = adminPath || authReturn.current
 
   useEffect(() => {
-    const title = { '/shop': 'Shop', '/new-arrivals': 'New Arrivals', '/cart': 'Your order', '/wishlist': 'Wishlist', '/about': 'About', '/contact': 'Contact' }[path]
+    const title = { '/shop': 'Shop', '/best-sellers': 'Best Sellers', '/new-arrivals': 'New Arrivals', '/cart': 'Your order', '/wishlist': 'Wishlist', '/about': 'About', '/contact': 'Contact' }[path]
     document.title = title ? `${title} | ${fullName}` : `${fullName} | ${storeConfig.category}`
-  }, [path])
+    if (admin) document.title = 'Admin | ' + fullName
+  }, [path, version, admin])
 
-  const pages = { '/': <Home />, '/shop': <Shop query={query} />, '/new-arrivals': <NewArrivals />, '/cart': <Checkout />, '/wishlist': <Wishlist />, '/about': <About />, '/contact': <Contact /> }
+  const pages = { '/': <Home />, '/shop': <Shop query={query} />, '/new-arrivals': <NewArrivals />, '/best-sellers': <BestSellers />, '/cart': <Checkout />, '/wishlist': <Wishlist />, '/about': <About />, '/contact': <Contact /> }
   const productId = path.match(/^\/product\/([^/]+)$/)?.[1]
+
+  if (admin)
+    return (
+      <Suspense fallback={<p className="loading">Opening admin…</p>}>
+        <AdminApp path={path} />
+      </Suspense>
+    )
+  if (!ready) return <p className="loading">Gathering blooms…</p>
 
   return (
     <>

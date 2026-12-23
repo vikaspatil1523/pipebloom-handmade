@@ -36,6 +36,13 @@ storeConfig.hero.forEach((s, i) => checkImage(s.image, `Hero slide ${i + 1}`))
 if (storeConfig.whatsappNumber && !/^\d{10,15}$/.test(storeConfig.whatsappNumber))
   errors.push('whatsappNumber must be digits only, with country code (e.g. 91XXXXXXXXXX)')
 
+// Refuse to publish a secret database key inside the public website.
+const key = process.env.VITE_SUPABASE_ANON_KEY || ''
+let role = ''
+try { role = JSON.parse(Buffer.from(key.split('.')[1], 'base64url')).role } catch { /* not a JWT */ }
+if (key.startsWith('sb_secret_') || role === 'service_role')
+  errors.push('VITE_SUPABASE_ANON_KEY holds a SECRET key. Use the publishable (or "anon") key instead, and replace the secret key in Supabase.')
+
 if (errors.length) {
   console.error('\nPlease fix these:\n- ' + errors.join('\n- ') + '\n')
   process.exit(1)

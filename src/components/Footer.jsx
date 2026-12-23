@@ -1,6 +1,6 @@
 import { Instagram, Mail } from 'lucide-react'
 import Logo from './Logo.jsx'
-import { categories } from '../data/products.js'
+import { categories } from '../data/catalog.js'
 import { storeConfig, fullName } from '../data/storeConfig.js'
 import { href } from '../utils/router.js'
 

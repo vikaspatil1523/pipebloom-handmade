@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Search, X } from 'lucide-react'
 import Panel from './Panel.jsx'
 import SmartImage from './SmartImage.jsx'
-import { products } from '../data/products.js'
+import { products } from '../data/catalog.js'
 import { money, priceOf } from '../utils/format.js'
 import { href, navigate } from '../utils/router.js'
 

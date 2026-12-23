@@ -1,7 +1,7 @@
 import { storeConfig, fullName } from '../data/storeConfig.js'
 import { money, priceOf } from './format.js'
 
-export const hasWhatsApp = /^\d{10,15}$/.test(storeConfig.whatsappNumber)
+export const hasWhatsApp = () => /^\d{10,15}$/.test(storeConfig.whatsappNumber)
 
 export const whatsappLink = (message) =>
   `https://wa.me/${storeConfig.whatsappNumber}?text=${encodeURIComponent(message)}`
@@ -12,6 +12,7 @@ const itemBlock = (product, qty) => {
   const price = priceOf(product)
   return [
     `Product: ${product.name}`,
+    ...(product.sku ? [`Product ID: ${product.sku}`] : []),
     `Quantity: ${qty}`,
     `Price: ${rupees(price)}`,
     `Total: ${rupees(price == null ? null : price * qty)}`,
@@ -46,7 +47,7 @@ export function orderMessage(lines, total, customer) {
 
 // Opens WhatsApp for general messages; returns false if no number is set yet.
 export function openWhatsApp(message) {
-  if (!hasWhatsApp) return false
+  if (!hasWhatsApp()) return false
   window.open(whatsappLink(message), '_blank', 'noopener,noreferrer')
   return true
 }

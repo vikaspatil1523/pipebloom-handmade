@@ -15,7 +15,7 @@ export default function AnnouncementBar() {
   return (
     <div className="announce">
       {list.length > 1 && <button onClick={() => step(-1)} aria-label="Previous announcement"><ChevronLeft size={15} /></button>}
-      <p key={i}>{list[i]}</p>
+      <p key={i}>{list[i % list.length]}</p>
       {list.length > 1 && <button onClick={() => step(1)} aria-label="Next announcement"><ChevronRight size={15} /></button>}
     </div>
   )

@@ -78,4 +78,6 @@ export const storeConfig = {
 }
 
 // Official name, e.g. 'Pipebloom Creations'
-export const fullName = `${storeConfig.brandName} ${storeConfig.brandSubline}`
+export let fullName = `${storeConfig.brandName} ${storeConfig.brandSubline}`
+// Called after the admin's settings are loaded.
+export const refreshName = () => { fullName = `${storeConfig.brandName} ${storeConfig.brandSubline}`.trim() }

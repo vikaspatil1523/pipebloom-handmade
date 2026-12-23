@@ -2,7 +2,7 @@ import { useState } from 'react'
 import ProductGrid from '../components/ProductGrid.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
 import { matches } from '../components/SearchOverlay.jsx'
-import { products, categories } from '../data/products.js'
+import { products, categories } from '../data/catalog.js'
 import { priceOf } from '../utils/format.js'
 import { href } from '../utils/router.js'
 
