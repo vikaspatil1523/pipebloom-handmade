@@ -1,19 +1,20 @@
 import { useState } from 'react'
-import { Heart, ShoppingBag } from 'lucide-react'
+import { Heart, MessageCircle, ShoppingBag } from 'lucide-react'
 import { fullName } from '../data/storeConfig.js'
 import SmartImage from '../components/SmartImage.jsx'
 import Carousel from '../components/Carousel.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
 import { Quantity } from '../components/CartLines.jsx'
+import { openWhatsApp, productMessage } from '../utils/whatsapp.js'
 import NotFound from './NotFound.jsx'
 import { products } from '../data/products.js'
 import { findProduct, useStore } from '../context/StoreContext.jsx'
 import { money, priceOf } from '../utils/format.js'
-import { href, navigate } from '../utils/router.js'
+import { href } from '../utils/router.js'
 
 export default function Product({ id }) {
   const product = findProduct(id)
-  const { addToCart, setCartOpen, wishlist, toggleWish } = useStore()
+  const { addToCart, wishlist, toggleWish, notify } = useStore()
   const [shot, setShot] = useState(0)
   const [qty, setQty] = useState(1)
   const [zoom, setZoom] = useState(null)
@@ -64,7 +65,9 @@ export default function Product({ id }) {
                 <Quantity value={qty} min={1} onChange={setQty} />
                 <button className="btn large" onClick={() => addToCart(id, qty)}><ShoppingBag size={17} /> Add to Cart</button>
               </div>
-              <button className="btn outline block" onClick={() => { addToCart(id, qty); setCartOpen(false); navigate('/cart') }}>Order on WhatsApp</button>
+              <button className="btn outline block" onClick={() => openWhatsApp(productMessage(product, qty)) || notify('WhatsApp ordering is not set up yet.')}>
+                <MessageCircle size={17} /> Order on WhatsApp
+              </button>
             </>
           )}
           <button className="text-btn wish-text" onClick={() => toggleWish(id)}>

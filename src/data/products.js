@@ -14,7 +14,8 @@
 //  gallery       extra photos of the SAME product, [] if none
 //  instagramUrl  link to the post, e.g. 'https://www.instagram.com/p/XXXX/', or ''
 //  inStock       true = In stock, false = Sold out, null = confirm on WhatsApp
-//  featured / newArrival / bestSeller   true shows it in that home section
+//  isBestSeller / isNewArrival   true lists it there (home shows the first 4 of each)
+//  featured      true shows it in "Featured Handmade"
 //
 //  ⚠ Names and descriptions below describe the photos. Replace them
 //    with the wording from your Instagram captions.
@@ -34,8 +35,8 @@ const item = (details) => ({
   instagramUrl: '',
   inStock: null,
   featured: false,
-  newArrival: false,
-  bestSeller: false,
+  isNewArrival: false,
+  isBestSeller: false,
   ...details,
 })
 
@@ -46,7 +47,8 @@ export const products = [
     category: 'Tulip Bouquets',
     description: 'Pipe-cleaner tulips in two shades of pink, with green leaves, white wrapping and a sheer ribbon.',
     image: 'images/products/pink-tulip-bouquet.webp',
-    bestSeller: true,
+    isBestSeller: true,
+    isNewArrival: true,
   }),
   item({
     id: 'pink-rose-bouquet',
@@ -54,7 +56,8 @@ export const products = [
     category: 'Rose Bouquets',
     description: 'Bright pink pipe-cleaner roses with green sprigs, gold-edged wrapping and a gold ribbon.',
     image: 'images/products/pink-rose-bouquet.webp',
-    bestSeller: true,
+    isBestSeller: true,
+    isNewArrival: true,
   }),
   item({
     id: 'white-daisy-bouquet',
@@ -62,7 +65,8 @@ export const products = [
     category: 'Daisy Bouquets',
     description: 'White pipe-cleaner daisies with yellow centres, wrapped in purple and lilac with a white ribbon.',
     image: 'images/products/white-daisy-bouquet.webp',
-    newArrival: true,
+    isBestSeller: true,
+    isNewArrival: true,
   }),
   item({
     id: 'lavender-white-bouquet',
@@ -70,6 +74,7 @@ export const products = [
     category: 'Mixed Bouquets',
     description: 'Lavender and white pipe-cleaner blooms with curled greenery in pale pink wrapping.',
     image: 'images/products/lavender-white-bouquet.webp',
-    newArrival: true,
+    isBestSeller: true,
+    isNewArrival: true,
   }),
 ]

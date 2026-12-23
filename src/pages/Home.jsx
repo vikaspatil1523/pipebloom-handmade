@@ -1,9 +1,8 @@
-import { ArrowRight, ChevronRight, Instagram, Star } from 'lucide-react'
+import { ChevronRight, Instagram, Star } from 'lucide-react'
 import Hero from '../components/Hero.jsx'
 import Perks from '../components/Perks.jsx'
 import Reveal from '../components/Reveal.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
-import Carousel from '../components/Carousel.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import SmartImage from '../components/SmartImage.jsx'
 import Newsletter from '../components/Newsletter.jsx'
@@ -13,12 +12,10 @@ import { href } from '../utils/router.js'
 import { openWhatsApp } from '../utils/whatsapp.js'
 import { useStore } from '../context/StoreContext.jsx'
 
-const viewAll = <a className="view-all" href={href('/shop')}>View all <ArrowRight size={15} /></a>
-
 export default function Home() {
   const { notify } = useStore()
-  const best = products.filter((p) => p.bestSeller)
-  const fresh = products.filter((p) => p.newArrival).slice(0, 4)
+  const best = products.filter((p) => p.isBestSeller).slice(0, 4)
+  const fresh = products.filter((p) => p.isNewArrival).slice(0, 4)
   const featured = products.filter((p) => p.featured).slice(0, 4)
   const { story, reviews } = storeConfig
 
@@ -41,16 +38,17 @@ export default function Home() {
 
       {best.length > 0 && (
         <Reveal className="section">
-          <SectionHeading title="Our Bestsellers" subtitle="Handmade floral gifts for every occasion" />
-          <Carousel products={best} label="Bestsellers" />
+          <SectionHeading title="OUR BESTSELLERS" subtitle="Handmade floral gifts for every occasion" />
+          <div className="grid">{best.map((p) => <ProductCard key={p.id} product={p} />)}</div>
+          <p className="more"><a className="btn outline" href={href('/shop')}>VIEW ALL PRODUCTS</a></p>
         </Reveal>
       )}
 
       {fresh.length > 0 && (
         <Reveal className="section tinted">
-          <SectionHeading title="New Arrivals" subtitle="Fresh designs, crafted with love" />
+          <SectionHeading title="NEW ARRIVALS" subtitle="Fresh designs, crafted with love" />
           <div className="grid">{fresh.map((p) => <ProductCard key={p.id} product={p} />)}</div>
-          {viewAll}
+          <p className="more"><a className="btn outline" href={href('/new-arrivals')}>VIEW ALL NEW ARRIVALS</a></p>
         </Reveal>
       )}
 

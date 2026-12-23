@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import ProductCard from '../components/ProductCard.jsx'
+import ProductGrid from '../components/ProductGrid.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
 import { matches } from '../components/SearchOverlay.jsx'
 import { products, categories } from '../data/products.js'
@@ -30,7 +30,7 @@ export default function Shop({ query }) {
         </select>
       </div>
       {list.length ? (
-        <div className="grid">{list.map((p) => <ProductCard key={p.id} product={p} />)}</div>
+        <ProductGrid key={`${category}|${q}|${sort}`} products={list} />
       ) : (
         <div className="empty"><p>Nothing here yet.</p><a className="btn" href={href('/shop')}>See everything</a></div>
       )}

@@ -3,7 +3,7 @@ export const siteConfig = {
   brand: 'Pipebloom',
   tagline: 'Little blooms, lasting joy.',
   announcement: 'A little handmade happiness, delivered to your door',
-  whatsappNumber: '919876543210', // Replace with your WhatsApp number. Include country code, no + or spaces.
+  whatsappNumber: '918591681621',
   currency: 'INR',
   currencyLocale: 'en-IN',
   instagramUrl: 'https://www.instagram.com/',

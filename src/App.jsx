@@ -3,6 +3,8 @@ import AnnouncementBar from './components/AnnouncementBar.jsx'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
 import BottomNav from './components/BottomNav.jsx'
+import FloatingWhatsApp from './components/FloatingWhatsApp.jsx'
+import NewArrivals from './pages/NewArrivals.jsx'
 import CartDrawer from './components/CartDrawer.jsx'
 import SearchOverlay from './components/SearchOverlay.jsx'
 import Home from './pages/Home.jsx'
@@ -23,11 +25,11 @@ export default function App() {
   const [search, setSearch] = useState(false)
 
   useEffect(() => {
-    const title = { '/shop': 'Shop', '/cart': 'Your order', '/wishlist': 'Wishlist', '/about': 'About', '/contact': 'Contact' }[path]
+    const title = { '/shop': 'Shop', '/new-arrivals': 'New Arrivals', '/cart': 'Your order', '/wishlist': 'Wishlist', '/about': 'About', '/contact': 'Contact' }[path]
     document.title = title ? `${title} | ${fullName}` : `${fullName} | ${storeConfig.category}`
   }, [path])
 
-  const pages = { '/': <Home />, '/shop': <Shop query={query} />, '/cart': <Checkout />, '/wishlist': <Wishlist />, '/about': <About />, '/contact': <Contact /> }
+  const pages = { '/': <Home />, '/shop': <Shop query={query} />, '/new-arrivals': <NewArrivals />, '/cart': <Checkout />, '/wishlist': <Wishlist />, '/about': <About />, '/contact': <Contact /> }
   const productId = path.match(/^\/product\/([^/]+)$/)?.[1]
 
   return (
@@ -39,6 +41,7 @@ export default function App() {
       </main>
       <Footer />
       <BottomNav path={path} />
+      <FloatingWhatsApp />
       <CartDrawer />
       <SearchOverlay open={search} onClose={() => setSearch(false)} />
       <div className="toast" role="status">{toast}</div>

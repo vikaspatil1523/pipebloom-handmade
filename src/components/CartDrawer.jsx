@@ -1,13 +1,14 @@
-import { X } from 'lucide-react'
+import { MessageCircle, X } from 'lucide-react'
 import Panel from './Panel.jsx'
 import CartLines from './CartLines.jsx'
 import ShippingNote from './ShippingNote.jsx'
 import { useStore } from '../context/StoreContext.jsx'
 import { money } from '../utils/format.js'
+import { openWhatsApp, orderMessage } from '../utils/whatsapp.js'
 import { href } from '../utils/router.js'
 
 export default function CartDrawer() {
-  const { cartOpen, setCartOpen, lines, count, subtotal, unpriced } = useStore()
+  const { cartOpen, setCartOpen, lines, count, subtotal, unpriced, notify } = useStore()
   const close = () => setCartOpen(false)
   return (
     <Panel open={cartOpen} onClose={close} label="Shopping cart">
@@ -26,7 +27,10 @@ export default function CartDrawer() {
           <div className="drawer-foot">
             {!unpriced && <ShippingNote subtotal={subtotal} />}
             <p className="total"><span>Subtotal</span><strong>{unpriced ? 'To be confirmed' : money(subtotal)}</strong></p>
-            <a className="btn block" href={href('/cart')} onClick={close}>Proceed to order</a>
+            <button className="btn block" onClick={() => openWhatsApp(orderMessage(lines, subtotal)) || notify('WhatsApp ordering is not set up yet.')}>
+              <MessageCircle size={17} /> Order on WhatsApp
+            </button>
+            <a className="btn outline block drawer-alt" href={href('/cart')} onClick={close}>Add delivery details</a>
             <button className="text-btn" onClick={close}>Continue shopping</button>
           </div>
         </>

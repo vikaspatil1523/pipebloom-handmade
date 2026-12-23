@@ -6,32 +6,42 @@ export const hasWhatsApp = /^\d{10,15}$/.test(storeConfig.whatsappNumber)
 export const whatsappLink = (message) =>
   `https://wa.me/${storeConfig.whatsappNumber}?text=${encodeURIComponent(message)}`
 
-export function orderMessage(lines, total, customer) {
-  const items = lines
-    .map((l, i) => {
-      const price = priceOf(l.product)
-      const cost = price == null ? 'price to be confirmed' : `${money(price)} = ${money(price * l.qty)}`
-      return `${i + 1}. ${l.product.name}\n    Qty: ${l.qty} × ${cost}`
-    })
-    .join('\n')
-  const unpriced = lines.some((l) => priceOf(l.product) == null)
-  const free = storeConfig.freeShippingAbove > 0 && total >= storeConfig.freeShippingAbove
+const rupees = (value) => (value == null ? 'To be confirmed' : money(value))
+
+const itemBlock = (product, qty) => {
+  const price = priceOf(product)
   return [
-    `*New order – ${fullName}*`,
-    '',
-    items,
-    '',
-    unpriced ? `*Total: to be confirmed*${total ? ` (priced items: ${money(total)})` : ''}` : `*Total: ${money(total)}*`,
-    free ? 'Shipping: Free' : 'Shipping: to be confirmed',
-    '',
-    `Name: ${customer.name}`,
-    `Phone: ${customer.phone}`,
-    `Address: ${customer.address}`,
-    `PIN code: ${customer.pincode}`,
-    customer.note ? `Note: ${customer.note}` : null,
-    '',
-    'Please confirm availability and payment details.',
-  ].filter((line) => line !== null).join('\n')
+    `Product: ${product.name}`,
+    `Quantity: ${qty}`,
+    `Price: ${rupees(price)}`,
+    `Total: ${rupees(price == null ? null : price * qty)}`,
+  ].join('\n')
+}
+
+const compose = (body) =>
+  [`Hello ${fullName}!`, 'I would like to order:', ...body, 'Please share the ordering and delivery details.'].join('\n')
+
+export const productMessage = (product, qty = 1) => compose([itemBlock(product, qty)])
+
+// lines = cart items; customer is added when the order form has been filled in.
+export function orderMessage(lines, total, customer) {
+  const body = [lines.map((l) => itemBlock(l.product, l.qty)).join('\n\n')]
+  if (lines.length > 1) {
+    const unpriced = lines.some((l) => priceOf(l.product) == null)
+    body.push('', `Grand total: ${unpriced ? 'To be confirmed' : money(total)}`)
+  }
+  if (customer) {
+    body.push(
+      '',
+      `Name: ${customer.name}`,
+      `Phone: ${customer.phone}`,
+      `Address: ${customer.address}`,
+      `PIN code: ${customer.pincode}`,
+    )
+    if (customer.note) body.push(`Note: ${customer.note}`)
+    body.push('')
+  }
+  return compose(body)
 }
 
 // Opens WhatsApp for general messages; returns false if no number is set yet.
@@ -39,13 +49,4 @@ export function openWhatsApp(message) {
   if (!hasWhatsApp) return false
   window.open(whatsappLink(message), '_blank', 'noopener,noreferrer')
   return true
-}
-
-export const productMessage = (product) => {
-  const price = priceOf(product)
-  return [
-    `Hello ${fullName}! I'd like to order: ${product.name}`,
-    price == null ? 'Please tell me the price and availability.' : `Price: ${money(price)}. Please confirm availability.`,
-    product.instagramUrl || null,
-  ].filter(Boolean).join('\n')
 }

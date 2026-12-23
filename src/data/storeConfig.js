@@ -15,7 +15,7 @@ export const storeConfig = {
   // Country code + number, digits only. India example: '91XXXXXXXXXX'
   // While this is empty, the order button shows a warning instead of
   // sending customers to a wrong number.
-  whatsappNumber: '',
+  whatsappNumber: '918591681621',
   instagramUrl: 'https://www.instagram.com/pipebloomcreations/',
   instagramHandle: '@pipebloomcreations',
   instagramHeading: 'Follow Our Creative Journey',

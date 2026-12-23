@@ -5,7 +5,7 @@ React + Vite storefront that runs free on GitHub Pages. Everything can be edited
 Website: https://vikaspatil1523.github.io/pipebloom-handmade/
 
 ## Before you share the site
-- [ ] Set `whatsappNumber` in `src/data/storeConfig.js` (ordering stays off until you do)
+- [x] WhatsApp number is set: `whatsappNumber` in `src/data/storeConfig.js`
 - [ ] Check `contactEmail`, `instagramUrl`, `instagramHandle`
 - [ ] Replace product names and descriptions with your Instagram wording, and add prices
 - [ ] Upload your own photos
@@ -31,8 +31,8 @@ Website: https://vikaspatil1523.github.io/pipebloom-handmade/
 | Mark sold out | `inStock: false` (`true` = In stock, `null` = confirm on WhatsApp) |
 | Link the Instagram post | `instagramUrl: 'https://www.instagram.com/p/XXXX/'` |
 | Feature on homepage | `featured: true` (first 4 show) |
-| New Arrivals | `newArrival: true` (first 4 show) |
-| Bestsellers carousel | `bestSeller: true` |
+| New Arrivals | `isNewArrival: true` (home shows the first 4; all appear on the New Arrivals page) |
+| Bestsellers | `isBestSeller: true` (home shows the first 4) |
 
 The order of products in the file is the order on the site.
 

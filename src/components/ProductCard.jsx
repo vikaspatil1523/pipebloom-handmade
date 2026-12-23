@@ -42,7 +42,7 @@ export default function ProductCard({ product }) {
           <a className="btn small outline" href={href(`/product/${product.id}`)}>View Details</a>
           <button className="btn small" disabled={sold}
             onClick={() => openWhatsApp(productMessage(product)) || notify('WhatsApp ordering is not set up yet.')}>
-            <MessageCircle size={14} /> WhatsApp Order
+            <MessageCircle size={14} /> Order on WhatsApp
           </button>
         </div>
       </div>

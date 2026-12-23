@@ -62,7 +62,13 @@ export default function Checkout() {
             <p className="warning" role="alert">Online ordering isn’t switched on yet. Please email {storeConfig.contactEmail}.</p>
           )}
           <button className="btn large block" disabled={!hasWhatsApp}>Send order on WhatsApp</button>
-          {sent && <p className="sent">Press send in WhatsApp to place your order. <a href={sent} target="_blank" rel="noreferrer">WhatsApp didn’t open? Tap here.</a></p>}
+          {sent && (
+            <div className="confirm" role="status" ref={(el) => el?.scrollIntoView({ block: 'nearest' })}>
+              <h3>Almost done!</h3>
+              <p>Press <strong>send</strong> in WhatsApp to place your order. We’ll reply to confirm it.</p>
+              <a className="btn block" href={sent} target="_blank" rel="noreferrer">Order on WhatsApp</a>
+            </div>
+          )}
           <p className="muted">No payment is taken on this website. We confirm availability and payment on WhatsApp.</p>
         </form>
         <aside>
