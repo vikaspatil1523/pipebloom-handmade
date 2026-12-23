@@ -15,7 +15,7 @@ import Contact from './pages/Contact.jsx'
 import NotFound from './pages/NotFound.jsx'
 import { useRoute } from './utils/router.js'
 import { useStore } from './context/StoreContext.jsx'
-import { storeConfig } from './data/storeConfig.js'
+import { storeConfig, fullName } from './data/storeConfig.js'
 
 export default function App() {
   const { path, query } = useRoute()
@@ -24,8 +24,7 @@ export default function App() {
 
   useEffect(() => {
     const title = { '/shop': 'Shop', '/cart': 'Your order', '/wishlist': 'Wishlist', '/about': 'About', '/contact': 'Contact' }[path]
-    const brand = `${storeConfig.brandName} ${storeConfig.brandSubline}`
-    document.title = title ? `${title} | ${brand}` : `${brand} | ${storeConfig.tagline}`
+    document.title = title ? `${title} | ${fullName}` : `${fullName} | ${storeConfig.category}`
   }, [path])
 
   const pages = { '/': <Home />, '/shop': <Shop query={query} />, '/cart': <Checkout />, '/wishlist': <Wishlist />, '/about': <About />, '/contact': <Contact /> }

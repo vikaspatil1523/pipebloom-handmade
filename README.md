@@ -1,4 +1,4 @@
-# Pipebloom Handmade
+# Pipebloom Creations
 
 React + Vite storefront that runs free on GitHub Pages. Everything can be edited in the browser on github.com. Nothing needs installing.
 

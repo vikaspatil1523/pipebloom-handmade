@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Heart, ShoppingBag } from 'lucide-react'
+import { fullName } from '../data/storeConfig.js'
 import SmartImage from '../components/SmartImage.jsx'
 import Carousel from '../components/Carousel.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
@@ -36,7 +37,7 @@ export default function Product({ id }) {
             onPointerMove={(e) => e.pointerType === 'mouse' && setZoom(point(e))}
             onPointerLeave={(e) => e.pointerType === 'mouse' && setZoom(null)}
             onPointerUp={(e) => e.pointerType !== 'mouse' && setZoom(zoom ? null : point(e))}>
-            <SmartImage key={images[shot]} src={images[shot]} alt={product.name} eager />
+            <SmartImage key={images[shot]} src={images[shot]} alt={`${product.name} by ${fullName}`} eager />
           </div>
           {images.length > 1 && (
             <div className="thumbs">

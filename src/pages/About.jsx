@@ -1,6 +1,6 @@
 import SmartImage from '../components/SmartImage.jsx'
 import Perks from '../components/Perks.jsx'
-import { storeConfig } from '../data/storeConfig.js'
+import { storeConfig, fullName } from '../data/storeConfig.js'
 import { href } from '../utils/router.js'
 
 export default function About() {
@@ -10,7 +10,7 @@ export default function About() {
       <div className="story">
         <SmartImage src={story.image} alt="Making handmade flowers" eager />
         <div>
-          <p className="kicker">Our story</p>
+          <p className="kicker">About {fullName}</p>
           <h1>{story.title}</h1>
           {story.paragraphs.map((t) => <p key={t}>{t}</p>)}
           <a className="btn" href={href('/shop')}>Shop the collection</a>

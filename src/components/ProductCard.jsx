@@ -1,4 +1,5 @@
 import { Heart, ShoppingBag } from 'lucide-react'
+import { fullName } from '../data/storeConfig.js'
 import SmartImage from './SmartImage.jsx'
 import { useStore } from '../context/StoreContext.jsx'
 import { money, priceOf } from '../utils/format.js'
@@ -11,7 +12,7 @@ export default function ProductCard({ product }) {
     <article className={`card ${product.inStock ? '' : 'sold'}`}>
       <div className="card-media">
         <a href={href(`/product/${product.id}`)} aria-label={product.name}>
-          <SmartImage src={product.image} alt={product.name} />
+          <SmartImage src={product.image} alt={`${product.name} by ${fullName}`} />
           {product.gallery?.[0] && <SmartImage src={product.gallery[0]} className="alt-shot" />}
         </a>
         {!product.inStock && <span className="badge">Sold out</span>}

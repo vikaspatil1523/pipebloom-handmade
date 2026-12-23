@@ -1,4 +1,4 @@
-import { storeConfig } from '../data/storeConfig.js'
+import { storeConfig, fullName } from '../data/storeConfig.js'
 import { money, priceOf } from './format.js'
 
 export const hasWhatsApp = /^\d{10,15}$/.test(storeConfig.whatsappNumber)
@@ -12,7 +12,7 @@ export function orderMessage(lines, total, customer) {
     .join('\n')
   const free = storeConfig.freeShippingAbove > 0 && total >= storeConfig.freeShippingAbove
   return [
-    `*New order – ${storeConfig.brandName} ${storeConfig.brandSubline}*`,
+    `*New order – ${fullName}*`,
     '',
     items,
     '',

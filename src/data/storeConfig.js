@@ -6,7 +6,8 @@
 export const storeConfig = {
   // ---------- Brand ----------
   brandName: 'Pipebloom',
-  brandSubline: 'Handmade',
+  brandSubline: 'Creations',
+  category: 'Handmade Flower Bouquets & Creative Handmade Gifts',
   tagline: 'Flowers that stay, feelings that bloom.',
   logo: 'images/logo.svg',
 
@@ -62,7 +63,7 @@ export const storeConfig = {
     title: 'Made with patience. Given with love.',
     image: 'images/banners/story.svg',
     paragraphs: [
-      'At Pipebloom, we believe the best gifts feel personal. Each flower is shaped by hand with care, a little imagination and plenty of heart.',
+      'At Pipebloom Creations, we believe the best gifts feel personal. Each flower is shaped by hand with care, a little imagination and plenty of heart.',
       'No two pieces are exactly alike. Those small differences are what make yours yours.',
     ],
   },
@@ -81,3 +82,6 @@ export const storeConfig = {
   // Leave empty to have people join by sending a WhatsApp message.
   newsletterFormUrl: '',
 }
+
+// Official name, e.g. 'Pipebloom Creations'
+export const fullName = `${storeConfig.brandName} ${storeConfig.brandSubline}`

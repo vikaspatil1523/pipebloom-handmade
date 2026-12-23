@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import SmartImage from './SmartImage.jsx'
-import { storeConfig } from '../data/storeConfig.js'
+import { storeConfig, fullName } from '../data/storeConfig.js'
 import { href } from '../utils/router.js'
 
 export default function Hero() {
@@ -22,7 +22,7 @@ export default function Hero() {
         <a className="btn large" href={href(s.buttonLink)}>{s.buttonText} <ArrowRight size={17} /></a>
       </div>
       <div className="hero-media" key={`img-${i}`}>
-        <SmartImage src={s.image} alt={`${storeConfig.brandName} handmade flowers`} eager />
+        <SmartImage src={s.image} alt={`${fullName} handmade flowers`} eager />
       </div>
       {slides.length > 1 && (
         <div className="dots">

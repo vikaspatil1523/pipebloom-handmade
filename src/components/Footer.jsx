@@ -1,7 +1,7 @@
 import { Instagram, Mail } from 'lucide-react'
 import Logo from './Logo.jsx'
 import { categories } from '../data/products.js'
-import { storeConfig } from '../data/storeConfig.js'
+import { storeConfig, fullName } from '../data/storeConfig.js'
 import { href } from '../utils/router.js'
 
 export default function Footer() {
@@ -34,7 +34,7 @@ export default function Footer() {
           <p>Orders are confirmed on WhatsApp.</p>
         </div>
       </div>
-      <p className="copyright">© {new Date().getFullYear()} {storeConfig.brandName} {storeConfig.brandSubline}. Made with love.</p>
+      <p className="copyright">© {new Date().getFullYear()} {fullName}. Made with love.</p>
     </footer>
   )
 }

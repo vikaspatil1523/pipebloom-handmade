@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { storeConfig } from '../data/storeConfig.js'
+import { storeConfig, fullName } from '../data/storeConfig.js'
 import { openWhatsApp } from '../utils/whatsapp.js'
 import { useStore } from '../context/StoreContext.jsx'
 import Reveal from './Reveal.jsx'
@@ -9,7 +9,7 @@ export default function Newsletter() {
   const [name, setName] = useState('')
   const submit = (e) => {
     e.preventDefault()
-    const sent = openWhatsApp(`Hello ${storeConfig.brandName}! Please add me to your new-arrival updates. My name is ${name}.`)
+    const sent = openWhatsApp(`Hello ${fullName}! Please add me to your new-arrival updates. My name is ${name}.`)
     if (!sent) notify('WhatsApp updates are not set up yet. Please email us.')
   }
   return (

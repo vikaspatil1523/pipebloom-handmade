@@ -8,7 +8,7 @@ import ProductCard from '../components/ProductCard.jsx'
 import SmartImage from '../components/SmartImage.jsx'
 import Newsletter from '../components/Newsletter.jsx'
 import { products, categories } from '../data/products.js'
-import { storeConfig } from '../data/storeConfig.js'
+import { storeConfig, fullName } from '../data/storeConfig.js'
 import { href } from '../utils/router.js'
 import { openWhatsApp } from '../utils/whatsapp.js'
 import { useStore } from '../context/StoreContext.jsx'
@@ -72,7 +72,7 @@ export default function Home() {
       </Reveal>
 
       <Reveal className="section">
-        <SectionHeading title={`Why Choose ${storeConfig.brandName}`} />
+        <SectionHeading title={`Why Choose ${fullName}`} />
         <ol className="why">
           <li><h3>Flowers that stay</h3><p>No watering and no wilting. A keepsake they can enjoy long after the occasion.</p></li>
           <li><h3>Shaped by hand</h3><p>Every petal is formed individually, so each piece has its own character.</p></li>
@@ -97,8 +97,8 @@ export default function Home() {
           </div>
         ) : (
           <div className="no-reviews">
-            <p>Received a Pipebloom? We’d love to hear how it made someone feel.</p>
-            <button className="btn" onClick={() => openWhatsApp(`Hello ${storeConfig.brandName}! Here is my review:`) || notify('Please email us your review.')}>Share your review</button>
+            <p>Received something from {fullName}? We’d love to hear how it made someone feel.</p>
+            <button className="btn" onClick={() => openWhatsApp(`Hello ${fullName}! Here is my review:`) || notify('Please email us your review.')}>Share your review</button>
           </div>
         )}
       </Reveal>
