@@ -1,85 +1,75 @@
-# Pipebloom Handmade — website starter
+# Pipebloom Handmade
 
-A premium, responsive handmade-products storefront built with React + Vite. It includes:
-- Responsive landing page and product catalogue
-- Category filters
-- Add-to-bag cart with quantity controls
-- Direct WhatsApp order from a product
-- Cart checkout that sends the order summary to WhatsApp
-- Editable product catalogue and brand settings
+React + Vite storefront that runs free on GitHub Pages. Everything can be edited in the browser on github.com. Nothing needs installing.
 
-## 1. Before publishing: customize your store
+Website: https://vikaspatil1523.github.io/pipebloom-handmade/
 
-### Brand and contact details
-Open `src/data/siteConfig.js` and change:
-- `brand`, `tagline`, `announcement`
-- `whatsappNumber` — your WhatsApp number with country code, digits only (India: `91XXXXXXXXXX`)
-- `email`, `instagramUrl`
-- `heroTitle`, `heroDescription`, `heroImage`
+## Before you share the site
+- [ ] Set `whatsappNumber` in `src/data/storeConfig.js` (ordering stays off until you do)
+- [ ] Check `contactEmail`, `instagramUrl`, `instagramHandle`
+- [ ] Replace the sample product names, prices and descriptions
+- [ ] Upload your own photos
+- [ ] Confirm the free shipping offer (`freeShippingAbove` and `announcements`), or set it to 0 and edit the text
+- [ ] Send yourself a test order
 
-### Products
-Open `src/data/products.js`. Each product has:
-- `id` (must be unique)
-- `name`
-- `category`
-- `price` and optional `oldPrice` (INR)
-- `tag`, `description`
-- `image` (direct image URL)
+## How to edit any file
+1. Open the file on github.com and click the pencil (Edit).
+2. Make the change, then **Commit changes**.
+3. Open the **Actions** tab. A green tick means the site is updated (about 1–2 minutes).
+4. A red cross means nothing changed on the live site. Open the run, open the "npm run build" step, and read "Please fix these".
 
-Add or remove product objects in the `products` array. Update `categories` to match your product categories.
+## Products: `src/data/products.js`
+| You want to | Do this |
+|---|---|
+| Add a product | Copy one whole block from `{` to `},`, paste it inside the list, give it a new `id` |
+| Remove a product | Delete its whole block |
+| Change the price | Edit `price` (numbers only: `899`) |
+| Run an offer | `price: 999, discountPrice: 799`. No offer: `discountPrice: null` |
+| Edit description | Edit `description`. Use `’` rather than `'` inside the text |
+| Change category | Set `category` to a name in the `categories` list |
+| Add a category | Add `{ name: 'Keychains', image: 'images/categories/keychains.jpg' },` and upload that image |
+| Mark sold out | `inStock: false` |
+| Feature on homepage | `featured: true` (first 4 show) |
+| New Arrivals | `newArrival: true` (first 4 show) |
+| Bestsellers carousel | `bestSeller: true` |
 
-### Photos
-Replace the demo Unsplash URLs with your own product photo URLs. Use clear, well-lit photos. For best results, use landscape/portrait images consistently and compress them before publishing.
+The order of products in the file is the order on the site.
 
-### Colours and fonts
-Open `src/styles.css`. At the top, edit the CSS variables:
-- `--paper` = page background
-- `--ink` = main text
-- `--green` = rose-pink primary buttons and accents
-- `--wine` = deeper rose secondary accent
-- `--serif` = heading font
+## Photos
+| Folder | Used for | Best shape |
+|---|---|---|
+| `public/images/products/` | product photos | square, about 1200×1200 |
+| `public/images/categories/` | collection cards | portrait, about 900×1050 |
+| `public/images/banners/` | hero and story | hero: about 1400×1200 with the flowers centred |
+| `public/images/instagram/` | gallery | square |
 
-## 2. Run locally
+1. Name the file simply, e.g. `rose-charm-1.jpg` (no spaces). Keep it under about 400 KB.
+2. Open the folder on github.com → **Add file → Upload files** → commit.
+3. Change the path in the data file, e.g. `image: 'images/products/rose-charm-1.jpg'`.
+   Extra photos: `gallery: ['images/products/rose-charm-2.jpg', 'images/products/rose-charm-3.jpg'],`
+4. Capital letters matter: `.JPG` and `.jpg` are different.
 
-Install Node.js (LTS), then open a terminal in this folder:
+Upload the photo **before** you change the path.
 
-```bash
-npm install
-npm run dev
-```
+## Store settings: `src/data/storeConfig.js`
+Brand name, logo, WhatsApp number, Instagram, email, announcement text, hero slides (heading, highlighted word, description, image, button), colours, brand story, Instagram images, reviews and newsletter link.
 
-Open the local URL printed by Vite (usually `http://localhost:5173`).
+To change the logo, upload your file to `public/images/` and set `logo`. The browser-tab icon is set in `index.html`.
 
-To test the production build:
+Add only real reviews, with the customer's permission.
 
-```bash
-npm run build
-npm run preview
-```
+The "Why Choose" text is in `src/pages/Home.jsx` and the four perks are in `src/components/Perks.jsx`.
 
-## 3. Publish on GitHub Pages
+## How ordering works
+The cart is saved in the visitor's browser. The order form opens WhatsApp with the items, total and delivery details, and the customer presses send. There is **no online payment** and no order database. Confirm prices in the chat against your own list.
 
-1. Create a new GitHub repository, for example `pipebloom-handmade`.
-2. Upload the complete contents of this folder to the repository (the `package.json` and `src` folder should be at the repository root).
-3. Open **Settings → Pages** in the repository.
-4. Under **Build and deployment → Source**, select **GitHub Actions**.
-5. Commit and push the `.github/workflows/deploy.yml` file if it is not already uploaded.
-6. Open the repository's **Actions** tab and wait for the `Deploy to GitHub Pages` workflow to finish successfully.
-7. Your website will be available at:
-   `https://YOUR-GITHUB-USERNAME.github.io/pipebloom-handmade/`
+## Project layout
+- `src/data/` your content
+- `src/components/`, `src/pages/` the site
+- `src/styles.css`, `src/pages.css` design
+- `scripts/check-data.js` catches mistakes before publishing
+- `.github/workflows/main.yml` publishes to GitHub Pages
 
-The included Vite config uses `base: './'`, so it supports a GitHub Pages project URL without hardcoding your repository name.
+If you rename the repository, change `base` in `vite.config.js`.
 
-## 4. Important checkout note
-
-The cart and product buttons prepare an order message and open WhatsApp. This starter does **not** process online card/UPI payments or create orders in a database. To accept online payments, connect a payment provider (such as Razorpay) and a secure backend before launch. Do not put secret API keys in frontend code.
-
-## 5. Before going live checklist
-
-- [ ] Replace demo product names, prices and descriptions
-- [ ] Replace all demo photos with actual Pipebloom product photos
-- [ ] Set your real WhatsApp number, email and Instagram URL
-- [ ] Confirm shipping charges, delivery areas, return policy and terms
-- [ ] Test on a mobile phone
-- [ ] Test WhatsApp order links
-- [ ] Add your own domain if required (optional)
+Page links use `#` (for example `/#/shop`) so that refreshing works on GitHub Pages.

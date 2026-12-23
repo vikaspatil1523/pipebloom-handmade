@@ -1,0 +1,121 @@
+import { ArrowRight, ChevronRight, Instagram, Star } from 'lucide-react'
+import Hero from '../components/Hero.jsx'
+import Perks from '../components/Perks.jsx'
+import Reveal from '../components/Reveal.jsx'
+import SectionHeading from '../components/SectionHeading.jsx'
+import Carousel from '../components/Carousel.jsx'
+import ProductCard from '../components/ProductCard.jsx'
+import SmartImage from '../components/SmartImage.jsx'
+import Newsletter from '../components/Newsletter.jsx'
+import { products, categories } from '../data/products.js'
+import { storeConfig } from '../data/storeConfig.js'
+import { href } from '../utils/router.js'
+import { openWhatsApp } from '../utils/whatsapp.js'
+import { useStore } from '../context/StoreContext.jsx'
+
+const viewAll = <a className="view-all" href={href('/shop')}>View all <ArrowRight size={15} /></a>
+
+export default function Home() {
+  const { notify } = useStore()
+  const best = products.filter((p) => p.bestSeller)
+  const fresh = products.filter((p) => p.newArrival).slice(0, 4)
+  const featured = products.filter((p) => p.featured).slice(0, 4)
+  const { story, reviews } = storeConfig
+
+  return (
+    <>
+      <Hero />
+      <Perks />
+
+      <Reveal className="section">
+        <SectionHeading title="Our Categories" subtitle="Find the perfect bloom for every occasion" />
+        <div className="categories">
+          {categories.map((c) => (
+            <a key={c.name} href={href(`/shop?category=${encodeURIComponent(c.name)}`)}>
+              <SmartImage src={c.image} alt="" />
+              <span>{c.name}<ChevronRight size={15} /></span>
+            </a>
+          ))}
+        </div>
+      </Reveal>
+
+      {best.length > 0 && (
+        <Reveal className="section">
+          <SectionHeading title="Our Bestsellers" subtitle="Handmade floral gifts for every occasion" />
+          <Carousel products={best} label="Bestsellers" />
+        </Reveal>
+      )}
+
+      {fresh.length > 0 && (
+        <Reveal className="section tinted">
+          <SectionHeading title="New Arrivals" subtitle="Fresh designs, crafted with love" />
+          <div className="grid">{fresh.map((p) => <ProductCard key={p.id} product={p} />)}</div>
+          {viewAll}
+        </Reveal>
+      )}
+
+      {featured.length > 0 && (
+        <Reveal className="section">
+          <SectionHeading title="Featured Handmade" subtitle="Pieces we’re especially proud of" />
+          <div className="grid">{featured.map((p) => <ProductCard key={p.id} product={p} />)}</div>
+        </Reveal>
+      )}
+
+      <Reveal className="story">
+        <SmartImage src={story.image} alt="Making handmade flowers" />
+        <div>
+          <p className="kicker">Our story</p>
+          <h2>{story.title}</h2>
+          {story.paragraphs.map((t) => <p key={t}>{t}</p>)}
+          <a className="btn" href={href('/about')}>More about us</a>
+        </div>
+      </Reveal>
+
+      <Reveal className="section">
+        <SectionHeading title={`Why Choose ${storeConfig.brandName}`} />
+        <ol className="why">
+          <li><h3>Flowers that stay</h3><p>No watering and no wilting. A keepsake they can enjoy long after the occasion.</p></li>
+          <li><h3>Shaped by hand</h3><p>Every petal is formed individually, so each piece has its own character.</p></li>
+          <li><h3>Made for gifting</h3><p>Birthdays, anniversaries, thank-yous or a simple “thinking of you”.</p></li>
+          <li><h3>Ordering is personal</h3><p>Talk to us on WhatsApp about colours, delivery and special requests.</p></li>
+        </ol>
+      </Reveal>
+
+      <Reveal className="section tinted">
+        <SectionHeading title="Customer Reviews" />
+        {reviews.length ? (
+          <div className="reviews">
+            {reviews.map((r, n) => (
+              <figure key={n}>
+                <div className="stars" aria-label={`${r.rating} out of 5 stars`}>
+                  {Array.from({ length: r.rating }, (_, k) => <Star key={k} size={15} fill="currentColor" />)}
+                </div>
+                <blockquote>{r.text}</blockquote>
+                <figcaption>{r.name}{r.city && `, ${r.city}`}</figcaption>
+              </figure>
+            ))}
+          </div>
+        ) : (
+          <div className="no-reviews">
+            <p>Received a Pipebloom? We’d love to hear how it made someone feel.</p>
+            <button className="btn" onClick={() => openWhatsApp(`Hello ${storeConfig.brandName}! Here is my review:`) || notify('Please email us your review.')}>Share your review</button>
+          </div>
+        )}
+      </Reveal>
+
+      <Reveal className="section">
+        <SectionHeading title="Follow Our Blooms" subtitle={storeConfig.instagramHandle} />
+        <div className="insta">
+          {storeConfig.instagramImages.map((src, n) => (
+            <a key={src} href={storeConfig.instagramUrl} target="_blank" rel="noreferrer" aria-label={`Instagram photo ${n + 1}`}>
+              <SmartImage src={src} />
+              <Instagram size={24} />
+            </a>
+          ))}
+        </div>
+      </Reveal>
+
+      <Newsletter />
+    </>
+  )
+}

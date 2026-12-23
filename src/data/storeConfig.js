@@ -1,0 +1,83 @@
+// ============================================================
+//  STORE SETTINGS — edit this file to customise your shop.
+//  Keep the quotes and commas. Image paths are inside `public/`.
+// ============================================================
+
+export const storeConfig = {
+  // ---------- Brand ----------
+  brandName: 'Pipebloom',
+  brandSubline: 'Handmade',
+  tagline: 'Flowers that stay, feelings that bloom.',
+  logo: 'images/logo.svg',
+
+  // ---------- Contact ----------
+  // Country code + number, digits only. India example: '91XXXXXXXXXX'
+  // While this is empty, the order button shows a warning instead of
+  // sending customers to a wrong number.
+  whatsappNumber: '',
+  instagramUrl: 'https://www.instagram.com/',
+  instagramHandle: '@pipebloom',
+  contactEmail: 'hello@pipebloom.com',
+
+  // ---------- Announcement bar (rotates if more than one) ----------
+  announcements: [
+    'Free shipping above ₹999  |  Handmade with love ♥',
+    'Every bloom is made by hand, petal by petal',
+  ],
+
+  // Cart shows "free shipping" at or above this amount. Use 0 to hide.
+  freeShippingAbove: 999,
+
+  // ---------- Hero banner (add more slides to get a slideshow) ----------
+  hero: [
+    {
+      heading: 'Flowers that stay. Feelings that',
+      highlight: 'bloom.',
+      description: 'Handcrafted with love, just for you.',
+      image: 'images/banners/hero-1.svg',
+      buttonText: 'Explore Collection',
+      buttonLink: '/shop',
+    },
+    {
+      heading: 'A gift that never has to',
+      highlight: 'fade.',
+      description: 'Keepsake bouquets for birthdays, anniversaries and just because.',
+      image: 'images/banners/hero-2.svg',
+      buttonText: 'Shop Bouquets',
+      buttonLink: '/shop?category=Bouquets',
+    },
+  ],
+
+  // ---------- Brand colours ----------
+  colors: {
+    primary: '#b83a66', // rose pink: buttons, prices, announcement bar
+    primaryDark: '#8f2a4e', // button hover, footer headings
+    blush: '#fbdfe6', // soft panels
+    background: '#fff6f8', // page background
+    text: '#24181c',
+  },
+
+  // ---------- About / brand story ----------
+  story: {
+    title: 'Made with patience. Given with love.',
+    image: 'images/banners/story.svg',
+    paragraphs: [
+      'At Pipebloom, we believe the best gifts feel personal. Each flower is shaped by hand with care, a little imagination and plenty of heart.',
+      'No two pieces are exactly alike. Those small differences are what make yours yours.',
+    ],
+  },
+
+  // ---------- Instagram gallery (put your own photos here) ----------
+  instagramImages: [1, 2, 3, 4, 5, 6].map((n) => `images/instagram/insta-${n}.svg`),
+
+  // ---------- Customer reviews ----------
+  // Add ONLY real reviews from real customers (with their permission).
+  // Example:
+  // { name: 'Customer name', city: 'Mumbai', rating: 5, text: 'Their words.' },
+  reviews: [],
+
+  // ---------- Newsletter ----------
+  // Paste a free Google Form link to collect sign-ups there.
+  // Leave empty to have people join by sending a WhatsApp message.
+  newsletterFormUrl: '',
+}

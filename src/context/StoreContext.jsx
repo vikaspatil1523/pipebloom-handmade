@@ -1,0 +1,75 @@
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import { products } from '../data/products.js'
+import { priceOf } from '../utils/format.js'
+
+const StoreContext = createContext(null)
+export const useStore = () => useContext(StoreContext)
+export const findProduct = (id) => products.find((p) => p.id === id)
+
+const CART_KEY = 'pipebloom-cart'
+const WISH_KEY = 'pipebloom-wishlist'
+
+const load = (key) => {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return Array.isArray(value) ? value : []
+  } catch {
+    return []
+  }
+}
+const save = (key, value) => {
+  try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* private mode */ }
+}
+// Only ids and quantities are saved, so price edits apply immediately and
+// removed or sold-out products drop out of old carts.
+const cleanCart = (items) =>
+  items.filter((i) => findProduct(i?.id)?.inStock && Number.isInteger(i.qty) && i.qty > 0)
+
+export function StoreProvider({ children }) {
+  const [cart, setCart] = useState(() => cleanCart(load(CART_KEY)))
+  const [wishlist, setWishlist] = useState(() => load(WISH_KEY).filter(findProduct))
+  const [cartOpen, setCartOpen] = useState(false)
+  const [toast, setToast] = useState('')
+  const timer = useRef()
+
+  useEffect(() => save(CART_KEY, cart), [cart])
+  useEffect(() => save(WISH_KEY, wishlist), [wishlist])
+  useEffect(() => {
+    const sync = (e) => {
+      if (e.key === CART_KEY) setCart(cleanCart(load(CART_KEY)))
+    }
+    window.addEventListener('storage', sync)
+    return () => window.removeEventListener('storage', sync)
+  }, [])
+
+  const notify = useCallback((message) => {
+    setToast(message)
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => setToast(''), 3200)
+  }, [])
+
+  const addToCart = (id, qty = 1) => {
+    if (!findProduct(id)?.inStock) return
+    setCart((c) =>
+      c.some((i) => i.id === id)
+        ? c.map((i) => (i.id === id ? { ...i, qty: Math.min(i.qty + qty, 99) } : i))
+        : [...c, { id, qty }],
+    )
+    setCartOpen(true)
+  }
+  const setQty = (id, qty) =>
+    setCart((c) => (qty < 1 ? c.filter((i) => i.id !== id) : c.map((i) => (i.id === id ? { ...i, qty: Math.min(qty, 99) } : i))))
+  const toggleWish = (id) => setWishlist((w) => (w.includes(id) ? w.filter((x) => x !== id) : [...w, id]))
+
+  const lines = cart.map((i) => ({ ...i, product: findProduct(i.id) }))
+  const count = lines.reduce((n, l) => n + l.qty, 0)
+  const subtotal = lines.reduce((n, l) => n + priceOf(l.product) * l.qty, 0)
+
+  return (
+    <StoreContext.Provider
+      value={{ lines, count, subtotal, addToCart, setQty, wishlist, toggleWish, cartOpen, setCartOpen, toast, notify }}
+    >
+      {children}
+    </StoreContext.Provider>
+  )
+}
