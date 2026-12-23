@@ -23,7 +23,7 @@ const save = (key, value) => {
 // Only ids and quantities are saved, so price edits apply immediately and
 // removed or sold-out products drop out of old carts.
 const cleanCart = (items) =>
-  items.filter((i) => findProduct(i?.id)?.inStock && Number.isInteger(i.qty) && i.qty > 0)
+  items.filter((i) => findProduct(i?.id) && findProduct(i.id).inStock !== false && Number.isInteger(i.qty) && i.qty > 0)
 
 export function StoreProvider({ children }) {
   const [cart, setCart] = useState(() => cleanCart(load(CART_KEY)))
@@ -49,7 +49,7 @@ export function StoreProvider({ children }) {
   }, [])
 
   const addToCart = (id, qty = 1) => {
-    if (!findProduct(id)?.inStock) return
+    if (!findProduct(id) || findProduct(id).inStock === false) return
     setCart((c) =>
       c.some((i) => i.id === id)
         ? c.map((i) => (i.id === id ? { ...i, qty: Math.min(i.qty + qty, 99) } : i))
@@ -63,11 +63,12 @@ export function StoreProvider({ children }) {
 
   const lines = cart.map((i) => ({ ...i, product: findProduct(i.id) }))
   const count = lines.reduce((n, l) => n + l.qty, 0)
-  const subtotal = lines.reduce((n, l) => n + priceOf(l.product) * l.qty, 0)
+  const subtotal = lines.reduce((n, l) => n + (priceOf(l.product) ?? 0) * l.qty, 0)
+  const unpriced = lines.some((l) => priceOf(l.product) == null)
 
   return (
     <StoreContext.Provider
-      value={{ lines, count, subtotal, addToCart, setQty, wishlist, toggleWish, cartOpen, setCartOpen, toast, notify }}
+      value={{ lines, count, subtotal, unpriced, addToCart, setQty, wishlist, toggleWish, cartOpen, setCartOpen, toast, notify }}
     >
       {children}
     </StoreContext.Provider>

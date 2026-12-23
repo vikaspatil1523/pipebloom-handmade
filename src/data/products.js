@@ -1,172 +1,75 @@
 // ============================================================
-//  PRODUCT CATALOGUE — the only file you need for products.
+//  PRODUCT CATALOGUE — add, remove or change products here only.
+//  The home page, shop, collections and Instagram grid all use this file.
 // ============================================================
 //
-//  id            unique, lowercase-with-dashes (used in the page link)
+//  id            unique, lowercase-with-dashes
 //  name          product name
 //  category      must match a name in `categories` below
-//  price         regular price in ₹ (numbers only)
-//  discountPrice selling price when on offer, or null for no offer
-//  description   text on the product page
-//  image         main photo, path inside `public/`
-//  gallery       extra photos, [] if none
-//  inStock       false = "Sold out"
-//  featured      true = "Featured Handmade" on the home page
-//  newArrival    true = "New Arrivals"
-//  bestSeller    true = "Our Bestsellers"
+//  price         in ₹, e.g. 899. null shows "Price on request"
+//  discountPrice offer price lower than price, or null
+//  description   text on the product page, '' if none
+//  image         photo path inside `public/`
+//  imagePosition which part stays visible when cropped, e.g. '50% 30%'
+//  gallery       extra photos of the SAME product, [] if none
+//  instagramUrl  link to the post, e.g. 'https://www.instagram.com/p/XXXX/', or ''
+//  inStock       true = In stock, false = Sold out, null = confirm on WhatsApp
+//  featured / newArrival / bestSeller   true shows it in that home section
 //
-//  ⚠ These are SAMPLE products. Check every name, price and
-//    description before you share your website.
+//  ⚠ Names and descriptions below describe the photos. Replace them
+//    with the wording from your Instagram captions.
 
 export const categories = [
-  { name: 'Bouquets', image: 'images/categories/bouquets.svg' },
-  { name: 'Flower Pots', image: 'images/categories/flower-pots.svg' },
-  { name: 'Gift Hampers', image: 'images/categories/gift-hampers.svg' },
-  { name: 'Decor Accents', image: 'images/categories/decor-accents.svg' },
-  { name: 'DIY Kits', image: 'images/categories/diy-kits.svg' },
+  { name: 'Tulip Bouquets', image: 'images/products/pink-tulip-bouquet.webp' },
+  { name: 'Rose Bouquets', image: 'images/products/pink-rose-bouquet.webp' },
+  { name: 'Daisy Bouquets', image: 'images/products/white-daisy-bouquet.webp' },
+  { name: 'Mixed Bouquets', image: 'images/products/lavender-white-bouquet.webp' },
 ]
 
-const extraViews = ['images/products/detail-view.svg', 'images/products/back-view.svg']
+const item = (details) => ({
+  price: null,
+  discountPrice: null,
+  gallery: [],
+  imagePosition: '50% 50%',
+  instagramUrl: '',
+  inStock: null,
+  featured: false,
+  newArrival: false,
+  bestSeller: false,
+  ...details,
+})
 
 export const products = [
-  {
+  item({
     id: 'pink-tulip-bouquet',
     name: 'Pink Tulip Bouquet',
-    category: 'Bouquets',
-    price: 999,
-    discountPrice: 799,
-    description: 'Handcrafted pink tulips wrapped in soft blush paper and tied with a ribbon.',
-    image: 'images/products/pink-tulip-bouquet.svg',
-    gallery: extraViews,
-    inStock: true,
-    featured: true,
-    newArrival: true,
+    category: 'Tulip Bouquets',
+    description: 'Pipe-cleaner tulips in two shades of pink, with green leaves, white wrapping and a sheer ribbon.',
+    image: 'images/products/pink-tulip-bouquet.webp',
     bestSeller: true,
-  },
-  {
-    id: 'sunflower-delight',
-    name: 'Sunflower Delight',
-    category: 'Bouquets',
-    price: 899,
-    discountPrice: 699,
-    description: 'Cheerful handmade sunflowers with tiny white fillers in a warm kraft wrap.',
-    image: 'images/products/sunflower-delight.svg',
-    gallery: extraViews,
-    inStock: true,
-    featured: false,
-    newArrival: true,
+  }),
+  item({
+    id: 'pink-rose-bouquet',
+    name: 'Pink Rose Bouquet',
+    category: 'Rose Bouquets',
+    description: 'Bright pink pipe-cleaner roses with green sprigs, gold-edged wrapping and a gold ribbon.',
+    image: 'images/products/pink-rose-bouquet.webp',
     bestSeller: true,
-  },
-  {
-    id: 'rose-charm',
-    name: 'Rose Charm',
-    category: 'Bouquets',
-    price: 1199,
-    discountPrice: 899,
-    description: 'Deep rose and blush blooms, rolled petal by petal into a keepsake bouquet.',
-    image: 'images/products/rose-charm.svg',
-    gallery: extraViews,
-    inStock: true,
-    featured: true,
-    newArrival: false,
-    bestSeller: true,
-  },
-  {
-    id: 'blooming-pot',
-    name: 'Blooming Pot',
-    category: 'Flower Pots',
-    price: 799,
-    discountPrice: 599,
-    description: 'Lavender and lilac blooms in a little ribbed pot. A sweet desk companion.',
-    image: 'images/products/blooming-pot.svg',
-    gallery: extraViews,
-    inStock: true,
-    featured: false,
-    newArrival: false,
-    bestSeller: true,
-  },
-  {
-    id: 'sunday-tulip-bunch',
-    name: 'The Sunday Tulip Bunch',
-    category: 'Bouquets',
-    price: 1099,
-    discountPrice: 899,
-    description: 'A cheerful bunch of handcrafted tulips, made to brighten an ordinary day.',
-    image: 'images/products/sunday-tulip-bunch.svg',
-    gallery: [],
-    inStock: true,
-    featured: false,
-    newArrival: false,
-    bestSeller: true,
-  },
-  {
-    id: 'daisy-daydream-pot',
-    name: 'Daisy Daydream Pot',
-    category: 'Flower Pots',
-    price: 549,
-    discountPrice: null,
-    description: 'A little pot of everlasting daisies. A sweet desk companion and an easy gift.',
-    image: 'images/products/daisy-daydream-pot.svg',
-    gallery: [],
-    inStock: true,
-    featured: true,
+  }),
+  item({
+    id: 'white-daisy-bouquet',
+    name: 'White Daisy Bouquet',
+    category: 'Daisy Bouquets',
+    description: 'White pipe-cleaner daisies with yellow centres, wrapped in purple and lilac with a white ribbon.',
+    image: 'images/products/white-daisy-bouquet.webp',
     newArrival: true,
-    bestSeller: false,
-  },
-  {
-    id: 'blush-garden-bouquet',
-    name: 'Blush Garden Bouquet',
-    category: 'Bouquets',
-    price: 1299,
-    discountPrice: null,
-    description: 'Soft blush tones and thoughtful details, arranged into a keepsake bouquet. Made to order.',
-    image: 'images/products/blush-garden-bouquet.svg',
-    gallery: extraViews,
-    inStock: true,
-    featured: true,
-    newArrival: false,
-    bestSeller: false,
-  },
-  {
-    id: 'bloom-gift-hamper',
-    name: 'Bloom Gift Hamper',
-    category: 'Gift Hampers',
-    price: 1499,
-    discountPrice: null,
-    description: 'A ribbon-tied gift box with handmade blooms. Ask us about personalising it.',
-    image: 'images/products/bloom-gift-hamper.svg',
-    gallery: [],
-    inStock: true,
-    featured: false,
+  }),
+  item({
+    id: 'lavender-white-bouquet',
+    name: 'Lavender & White Bouquet',
+    category: 'Mixed Bouquets',
+    description: 'Lavender and white pipe-cleaner blooms with curled greenery in pale pink wrapping.',
+    image: 'images/products/lavender-white-bouquet.webp',
     newArrival: true,
-    bestSeller: false,
-  },
-  {
-    id: 'mini-jar-blooms',
-    name: 'Mini Jar Blooms',
-    category: 'Decor Accents',
-    price: 449,
-    discountPrice: null,
-    description: 'Petite handmade flowers in a glass jar for shelves, desks and dressing tables.',
-    image: 'images/products/mini-jar-blooms.svg',
-    gallery: [],
-    inStock: false,
-    featured: false,
-    newArrival: true,
-    bestSeller: false,
-  },
-  {
-    id: 'bloom-kit',
-    name: 'Make Your Own Bloom Kit',
-    category: 'DIY Kits',
-    price: 699,
-    discountPrice: null,
-    description: 'A beginner-friendly craft kit with materials to make your own little floral moment.',
-    image: 'images/products/bloom-kit.svg',
-    gallery: [],
-    inStock: true,
-    featured: true,
-    newArrival: false,
-    bestSeller: false,
-  },
+  }),
 ]

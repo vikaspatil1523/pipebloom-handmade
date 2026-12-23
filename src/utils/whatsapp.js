@@ -8,15 +8,20 @@ export const whatsappLink = (message) =>
 
 export function orderMessage(lines, total, customer) {
   const items = lines
-    .map((l, i) => `${i + 1}. ${l.product.name}\n    Qty: ${l.qty} × ${money(priceOf(l.product))} = ${money(priceOf(l.product) * l.qty)}`)
+    .map((l, i) => {
+      const price = priceOf(l.product)
+      const cost = price == null ? 'price to be confirmed' : `${money(price)} = ${money(price * l.qty)}`
+      return `${i + 1}. ${l.product.name}\n    Qty: ${l.qty} × ${cost}`
+    })
     .join('\n')
+  const unpriced = lines.some((l) => priceOf(l.product) == null)
   const free = storeConfig.freeShippingAbove > 0 && total >= storeConfig.freeShippingAbove
   return [
     `*New order – ${fullName}*`,
     '',
     items,
     '',
-    `*Total: ${money(total)}*`,
+    unpriced ? `*Total: to be confirmed*${total ? ` (priced items: ${money(total)})` : ''}` : `*Total: ${money(total)}*`,
     free ? 'Shipping: Free' : 'Shipping: to be confirmed',
     '',
     `Name: ${customer.name}`,
@@ -34,4 +39,13 @@ export function openWhatsApp(message) {
   if (!hasWhatsApp) return false
   window.open(whatsappLink(message), '_blank', 'noopener,noreferrer')
   return true
+}
+
+export const productMessage = (product) => {
+  const price = priceOf(product)
+  return [
+    `Hello ${fullName}! I'd like to order: ${product.name}`,
+    price == null ? 'Please tell me the price and availability.' : `Price: ${money(price)}. Please confirm availability.`,
+    product.instagramUrl || null,
+  ].filter(Boolean).join('\n')
 }

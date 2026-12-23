@@ -27,7 +27,7 @@ export default function CartLines({ onNavigate }) {
             <Quantity value={qty} min={1} onChange={(n) => setQty(id, n)} />
           </div>
           <div className="line-end">
-            <strong>{money(priceOf(product) * qty)}</strong>
+            <strong>{priceOf(product) == null ? '—' : money(priceOf(product) * qty)}</strong>
             <button onClick={() => setQty(id, 0)} aria-label={`Remove ${product.name}`}><Trash2 size={16} /></button>
           </div>
         </li>

@@ -7,7 +7,7 @@ Website: https://vikaspatil1523.github.io/pipebloom-handmade/
 ## Before you share the site
 - [ ] Set `whatsappNumber` in `src/data/storeConfig.js` (ordering stays off until you do)
 - [ ] Check `contactEmail`, `instagramUrl`, `instagramHandle`
-- [ ] Replace the sample product names, prices and descriptions
+- [ ] Replace product names and descriptions with your Instagram wording, and add prices
 - [ ] Upload your own photos
 - [ ] Confirm the free shipping offer (`freeShippingAbove` and `announcements`), or set it to 0 and edit the text
 - [ ] Send yourself a test order
@@ -23,12 +23,13 @@ Website: https://vikaspatil1523.github.io/pipebloom-handmade/
 |---|---|
 | Add a product | Copy one whole block from `{` to `},`, paste it inside the list, give it a new `id` |
 | Remove a product | Delete its whole block |
-| Change the price | Edit `price` (numbers only: `899`) |
+| Change the price | Edit `price` (numbers only: `899`). `null` shows "Price on request" |
 | Run an offer | `price: 999, discountPrice: 799`. No offer: `discountPrice: null` |
 | Edit description | Edit `description`. Use `’` rather than `'` inside the text |
 | Change category | Set `category` to a name in the `categories` list |
 | Add a category | Add `{ name: 'Keychains', image: 'images/categories/keychains.jpg' },` and upload that image |
-| Mark sold out | `inStock: false` |
+| Mark sold out | `inStock: false` (`true` = In stock, `null` = confirm on WhatsApp) |
+| Link the Instagram post | `instagramUrl: 'https://www.instagram.com/p/XXXX/'` |
 | Feature on homepage | `featured: true` (first 4 show) |
 | New Arrivals | `newArrival: true` (first 4 show) |
 | Bestsellers carousel | `bestSeller: true` |
@@ -39,9 +40,7 @@ The order of products in the file is the order on the site.
 | Folder | Used for | Best shape |
 |---|---|---|
 | `public/images/products/` | product photos | square, about 1200×1200 |
-| `public/images/categories/` | collection cards | portrait, about 900×1050 |
 | `public/images/banners/` | hero and story | hero: about 1400×1200 with the flowers centred |
-| `public/images/instagram/` | gallery | square |
 
 1. Name the file simply, e.g. `rose-charm-1.jpg` (no spaces). Keep it under about 400 KB.
 2. Open the folder on github.com → **Add file → Upload files** → commit.
@@ -52,7 +51,9 @@ The order of products in the file is the order on the site.
 Upload the photo **before** you change the path.
 
 ## Store settings: `src/data/storeConfig.js`
-Brand name, logo, WhatsApp number, Instagram, email, announcement text, hero slides (heading, highlighted word, description, image, button), colours, brand story, Instagram images, reviews and newsletter link.
+Collection cards and the Instagram grid use the product photos set in `products.js`.
+
+Brand name, logo, WhatsApp number, Instagram, email, announcement text, hero slides (heading, highlighted word, description, image, button), colours, brand story, Instagram heading and button, reviews and newsletter link.
 
 To change the logo, upload your file to `public/images/` and set `logo`. The browser-tab icon is set in `index.html`.
 

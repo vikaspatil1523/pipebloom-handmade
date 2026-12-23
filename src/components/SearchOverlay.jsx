@@ -20,7 +20,7 @@ export default function SearchOverlay({ open, onClose }) {
         onClose()
       }}>
         <Search size={20} />
-        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search bouquets, pots, hampers…" aria-label="Search products" />
+        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search tulips, roses, daisies…" aria-label="Search products" />
         <button type="button" className="icon" onClick={onClose} aria-label="Close search"><X /></button>
       </form>
       {q.trim() && (

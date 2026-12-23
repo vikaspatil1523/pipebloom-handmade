@@ -7,7 +7,7 @@ import { money } from '../utils/format.js'
 import { href } from '../utils/router.js'
 
 export default function CartDrawer() {
-  const { cartOpen, setCartOpen, lines, count, subtotal } = useStore()
+  const { cartOpen, setCartOpen, lines, count, subtotal, unpriced } = useStore()
   const close = () => setCartOpen(false)
   return (
     <Panel open={cartOpen} onClose={close} label="Shopping cart">
@@ -24,8 +24,8 @@ export default function CartDrawer() {
         <>
           <CartLines onNavigate={close} />
           <div className="drawer-foot">
-            <ShippingNote subtotal={subtotal} />
-            <p className="total"><span>Subtotal</span><strong>{money(subtotal)}</strong></p>
+            {!unpriced && <ShippingNote subtotal={subtotal} />}
+            <p className="total"><span>Subtotal</span><strong>{unpriced ? 'To be confirmed' : money(subtotal)}</strong></p>
             <a className="btn block" href={href('/cart')} onClick={close}>Proceed to order</a>
             <button className="text-btn" onClick={close}>Continue shopping</button>
           </div>

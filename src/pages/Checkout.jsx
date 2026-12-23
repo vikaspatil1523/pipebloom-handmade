@@ -11,7 +11,7 @@ import { hasWhatsApp, openWhatsApp, orderMessage, whatsappLink } from '../utils/
 const blank = { name: '', phone: '', address: '', pincode: '', note: '' }
 
 export default function Checkout() {
-  const { lines, subtotal } = useStore()
+  const { lines, subtotal, unpriced } = useStore()
   const [form, setForm] = useState(blank)
   const [errors, setErrors] = useState({})
   const [sent, setSent] = useState('')
@@ -68,9 +68,9 @@ export default function Checkout() {
         <aside>
           <h2>Order summary</h2>
           <CartLines />
-          <ShippingNote subtotal={subtotal} />
-          <p className="total"><span>Total</span><strong>{money(subtotal)}</strong></p>
-          <p className="muted">{storeConfig.freeShippingAbove && subtotal >= storeConfig.freeShippingAbove ? 'Free shipping included.' : 'Delivery charge, if any, is confirmed on WhatsApp.'}</p>
+          {!unpriced && <ShippingNote subtotal={subtotal} />}
+          <p className="total"><span>Total</span><strong>{unpriced ? 'To be confirmed' : money(subtotal)}</strong></p>
+          <p className="muted">{!unpriced && storeConfig.freeShippingAbove && subtotal >= storeConfig.freeShippingAbove ? 'Free shipping included.' : 'Delivery charge, if any, is confirmed on WhatsApp.'}</p>
         </aside>
       </div>
     </div>

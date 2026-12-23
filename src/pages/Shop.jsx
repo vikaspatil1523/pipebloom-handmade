@@ -11,7 +11,7 @@ export default function Shop({ query }) {
   const q = query.get('q') || ''
   const [sort, setSort] = useState('default')
   let list = products.filter((p) => (!category || p.category === category) && (!q || matches(p, q)))
-  if (sort !== 'default') list = [...list].sort((a, b) => (priceOf(a) - priceOf(b)) * (sort === 'low' ? 1 : -1))
+  if (sort !== 'default') list = [...list].sort((a, b) => (priceOf(a) == null) - (priceOf(b) == null) || (priceOf(a) - priceOf(b)) * (sort === 'low' ? 1 : -1))
 
   return (
     <div className="section page">

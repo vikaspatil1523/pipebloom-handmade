@@ -16,8 +16,10 @@ export const storeConfig = {
   // While this is empty, the order button shows a warning instead of
   // sending customers to a wrong number.
   whatsappNumber: '',
-  instagramUrl: 'https://www.instagram.com/',
-  instagramHandle: '@pipebloom',
+  instagramUrl: 'https://www.instagram.com/pipebloomcreations/',
+  instagramHandle: '@pipebloomcreations',
+  instagramHeading: 'Follow Our Creative Journey',
+  instagramButton: 'Follow Us on Instagram',
   contactEmail: 'hello@pipebloom.com',
 
   // ---------- Announcement bar (rotates if more than one) ----------
@@ -30,22 +32,15 @@ export const storeConfig = {
   freeShippingAbove: 999,
 
   // ---------- Hero banner (add more slides to get a slideshow) ----------
+  // Best with a wide photo that has empty space on the left.
   hero: [
     {
       heading: 'Flowers that stay. Feelings that',
       highlight: 'bloom.',
       description: 'Handcrafted with love, just for you.',
-      image: 'images/banners/hero-1.svg',
+      image: 'images/banners/pastel-bouquet-banner.webp',
       buttonText: 'Explore Collection',
       buttonLink: '/shop',
-    },
-    {
-      heading: 'A gift that never has to',
-      highlight: 'fade.',
-      description: 'Keepsake bouquets for birthdays, anniversaries and just because.',
-      image: 'images/banners/hero-2.svg',
-      buttonText: 'Shop Bouquets',
-      buttonLink: '/shop?category=Bouquets',
     },
   ],
 
@@ -61,15 +56,14 @@ export const storeConfig = {
   // ---------- About / brand story ----------
   story: {
     title: 'Made with patience. Given with love.',
-    image: 'images/banners/story.svg',
+    image: 'images/banners/about-lavender-closeup.webp',
     paragraphs: [
       'At Pipebloom Creations, we believe the best gifts feel personal. Each flower is shaped by hand with care, a little imagination and plenty of heart.',
       'No two pieces are exactly alike. Those small differences are what make yours yours.',
     ],
   },
 
-  // ---------- Instagram gallery (put your own photos here) ----------
-  instagramImages: [1, 2, 3, 4, 5, 6].map((n) => `images/instagram/insta-${n}.svg`),
+  // The Instagram grid shows your product photos from products.js.
 
   // ---------- Customer reviews ----------
   // Add ONLY real reviews from real customers (with their permission).

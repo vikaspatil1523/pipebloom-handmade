@@ -37,7 +37,7 @@ export default function Product({ id }) {
             onPointerMove={(e) => e.pointerType === 'mouse' && setZoom(point(e))}
             onPointerLeave={(e) => e.pointerType === 'mouse' && setZoom(null)}
             onPointerUp={(e) => e.pointerType !== 'mouse' && setZoom(zoom ? null : point(e))}>
-            <SmartImage key={images[shot]} src={images[shot]} alt={`${product.name} by ${fullName}`} eager />
+            <SmartImage key={images[shot]} src={images[shot]} alt={`${product.name} by ${fullName}`} position={product.imagePosition} eager />
           </div>
           {images.length > 1 && (
             <div className="thumbs">
@@ -55,8 +55,10 @@ export default function Product({ id }) {
             {product.discountPrice != null && (<><del>{money(product.price)}</del><em>{Math.round((1 - product.discountPrice / product.price) * 100)}% off</em></>)}
           </p>
           <p>{product.description}</p>
-          <p className={`stock ${product.inStock ? '' : 'out'}`}>{product.inStock ? 'In stock' : 'Sold out'}</p>
-          {product.inStock && (
+          <p className={`stock ${product.inStock === false ? 'out' : ''}`}>
+            {product.inStock === false ? 'Sold out' : product.inStock ? 'In stock' : 'Availability confirmed on WhatsApp'}
+          </p>
+          {product.inStock !== false && (
             <>
               <div className="buy">
                 <Quantity value={qty} min={1} onChange={setQty} />
@@ -68,6 +70,7 @@ export default function Product({ id }) {
           <button className="text-btn wish-text" onClick={() => toggleWish(id)}>
             <Heart size={16} fill={liked ? 'currentColor' : 'none'} /> {liked ? 'Saved to wishlist' : 'Add to wishlist'}
           </button>
+          {product.instagramUrl && <p><a className="view-all" href={product.instagramUrl} target="_blank" rel="noreferrer">See this on Instagram</a></p>}
           <p className="muted">Handmade, so small variations in shape and shade are natural.</p>
         </div>
       </div>

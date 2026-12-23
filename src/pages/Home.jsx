@@ -28,7 +28,7 @@ export default function Home() {
       <Perks />
 
       <Reveal className="section">
-        <SectionHeading title="Our Categories" subtitle="Find the perfect bloom for every occasion" />
+        <SectionHeading title="Shop by Collection" subtitle="Find the perfect bloom for every occasion" />
         <div className="categories">
           {categories.map((c) => (
             <a key={c.name} href={href(`/shop?category=${encodeURIComponent(c.name)}`)}>
@@ -104,15 +104,20 @@ export default function Home() {
       </Reveal>
 
       <Reveal className="section">
-        <SectionHeading title="Follow Our Blooms" subtitle={storeConfig.instagramHandle} />
+        <SectionHeading title={storeConfig.instagramHeading} subtitle={storeConfig.instagramHandle} />
         <div className="insta">
-          {storeConfig.instagramImages.map((src, n) => (
-            <a key={src} href={storeConfig.instagramUrl} target="_blank" rel="noreferrer" aria-label={`Instagram photo ${n + 1}`}>
-              <SmartImage src={src} />
+          {products.map((p) => (
+            <a key={p.id} href={p.instagramUrl || storeConfig.instagramUrl} target="_blank" rel="noreferrer" aria-label={`${p.name} on Instagram`}>
+              <SmartImage src={p.image} alt={p.name} position={p.imagePosition} />
               <Instagram size={24} />
             </a>
           ))}
         </div>
+        <p className="follow">
+          <a className="btn large" href={storeConfig.instagramUrl} target="_blank" rel="noreferrer">
+            <Instagram size={18} /> {storeConfig.instagramButton}
+          </a>
+        </p>
       </Reveal>
 
       <Newsletter />
