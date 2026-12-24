@@ -1,4 +1,4 @@
-import { embedUrl } from '../utils/instagram.js'
+import { isPhoto } from '../utils/instagram.js'
 import { ChevronRight, Instagram, Star } from 'lucide-react'
 import Hero from '../components/Hero.jsx'
 import Perks from '../components/Perks.jsx'
@@ -20,7 +20,7 @@ export default function Home() {
   const featured = products.filter((p) => p.featured).slice(0, 4)
   const { story, reviews } = storeConfig
 
-  const posts = [...new Set((storeConfig.instagramPosts || []).map(embedUrl).filter(Boolean))].slice(0, 8)
+  const posts = [...new Set((storeConfig.instagramPosts || []).filter(isPhoto))].slice(0, 8)
 
   return (
     <>
@@ -107,8 +107,12 @@ export default function Home() {
       <Reveal className="section">
         <SectionHeading title={storeConfig.instagramHeading} subtitle={storeConfig.instagramHandle} />
         {posts.length > 0 && (
-          <div className="insta-posts">
-            {posts.map((src) => <iframe key={src} src={src} title="Instagram post from @pipebloomcreations" loading="lazy" allowFullScreen />)}
+          <div className="insta-strip">
+            {posts.map((src, i) => (
+              <a key={src} href={storeConfig.instagramUrl} target="_blank" rel="noreferrer" aria-label={`Instagram post ${i + 1}, opens our Instagram page`}>
+                <img src={src} alt="" loading="lazy" />
+              </a>
+            ))}
           </div>
         )}
         <p className="follow">
