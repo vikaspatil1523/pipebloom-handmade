@@ -49,7 +49,7 @@ function apply({ rows, cats, settings: s }) {
   categories = cats.map((c) => ({
     name: c.name,
     image: c.image || products.find((p) => p.category === c.name)?.image || '',
-  }))
+  })).filter((c) => c.image) // a category appears once it has a photo or a published product
   if (s) {
     const words = s.brand_name.trim().split(/\s+/)
     storeConfig.brandSubline = words.length > 1 ? words.pop() : ''
