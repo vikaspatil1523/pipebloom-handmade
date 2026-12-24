@@ -215,3 +215,35 @@
   .footer{padding-bottom:80px}
 }
 .grid{grid-auto-rows:1fr}
+
+/* Product cards: Add to Cart and Buy Now only; payment choices are on the product page */
+.toolbar{justify-content:flex-end}
+.card-buy{display:grid;gap:6px}
+.card-buy .btn{min-width:0;width:100%;white-space:nowrap}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .track{grid-auto-columns:calc((100% - 14px)/3);gap:7px}
+  .card{border-radius:12px}
+  .card-body{padding:7px 6px;gap:6px}
+  .card h3{font-size:11px;line-height:1.3}
+  .price{gap:4px}.price strong{font-size:14px}.price del{font-size:10px}.price strong.ask{font-size:10.5px}
+  .card-buy{gap:5px}
+  .card .card-buy .btn{min-height:30px;padding:4px 2px;font-size:10.5px}
+  .card .wish{width:26px;height:26px;top:5px;right:5px}
+  .badge{top:6px;left:6px;padding:2px 7px;font-size:9px}
+
+  /* Banner like desktop: text on the left, photo on the right */
+  .hero{display:grid;grid-template-columns:54% 46%;min-height:320px}
+  .hero-copy{grid-column:1;grid-row:1;width:auto;min-height:0;align-self:center;align-items:flex-start;text-align:left;padding:22px 4px 40px 14px}
+  .hero-media{grid-column:2;grid-row:1;position:relative;height:auto}
+  .hero-media .smart-img{position:absolute;inset:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%);mask-image:linear-gradient(90deg,transparent,#000 14%)}
+  .hero-media img{object-position:78% center}
+  .hero h1{font-size:clamp(24px,7.4vw,42px)}
+  .hero-copy p{font-size:12.5px;margin:10px 0 14px}
+  .hero .btn{min-height:38px;padding:8px 14px;font-size:12px}
+
+  .print-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .print-card .card-body>p:not(.price){display:none}
+  .print-card .btn{font-size:11px;padding:6px 4px;line-height:1.25}
+}

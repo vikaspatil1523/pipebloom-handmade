@@ -28,40 +28,18 @@ function Card({ category, product }) {
   )
 }
 
-// Categories with products get their own section; the rest share one grid.
-function Sections({ shown, items }) {
-  const filled = shown.filter((c) => items.some((p) => p.category === c.slug))
-  const empty = shown.filter((c) => !filled.includes(c))
-  return (
-    <>
-      {filled.map((c) => (
-        <section key={c.slug} className="print-section">
-          <h2>{c.name}</h2>
-          <div className="print-grid">{items.filter((p) => p.category === c.slug).map((p) => <Card key={p.id} category={c.slug} product={p} />)}</div>
-        </section>
-      ))}
-      {empty.length > 0 && (
-        <section className="print-section">
-          {filled.length > 0 && <h2>{empty.length > 1 ? 'More we can print' : empty[0].name}</h2>}
-          <div className="print-grid">{empty.map((c) => <Card key={c.slug} category={c.slug} />)}</div>
-        </section>
-      )}
-    </>
-  )
-}
-
-export default function Print({ category }) {
+export default function Print() {
   const items = usePrintProducts()
-  const shown = category ? PRINT_CATEGORIES.filter((c) => c.slug === category) : PRINT_CATEGORIES
-  useEffect(() => { window.scrollTo(0, 0) }, [category])
+  useEffect(() => { window.scrollTo(0, 0) }, [])
+  // Everything in one grid: each service's products, or the service itself until it has one.
+  const cards = items && PRINT_CATEGORIES.flatMap((c) => {
+    const own = items.filter((p) => p.category === c.slug)
+    return own.length ? own.map((p) => <Card key={p.id} category={c.slug} product={p} />) : [<Card key={c.slug} category={c.slug} />]
+  })
   return (
     <div className="section page">
       <SectionHeading as="h1" title="Our Print Services" subtitle="Creative printing solutions for your business, brand and special occasions." />
-      <nav className="print-tabs" aria-label="Print categories">
-        <a href={href('/print')} className={category ? '' : 'on'}>All</a>
-        {PRINT_CATEGORIES.map((c) => <a key={c.slug} href={href(`/print/${c.slug}`)} className={category === c.slug ? 'on' : ''}>{c.name}</a>)}
-      </nav>
-      {!items ? <p className="loading">Loading…</p> : <Sections shown={shown} items={items} />}
+      {!cards ? <p className="loading">Loading…</p> : <div className="print-grid">{cards}</div>}
       <p className="center"><a className="btn outline" href={href('/print/bulk')}>Request Bulk Printing Quote</a></p>
     </div>
   )

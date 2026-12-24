@@ -60,7 +60,7 @@ export default function App() {
   const printCategory = !printBulk && path.match(/^\/print\/([a-z-]+)$/)?.[1]
   const printPage = printBulk ? <PrintOrder key="bulk" category="bulk" />
     : printForm ? <PrintOrder key={printForm} category={printForm} productId={query.get('product')} />
-    : printCategory ? <Print category={printCategory} /> : null
+    : printCategory ? <Print /> : null
 
   if (admin)
     return (

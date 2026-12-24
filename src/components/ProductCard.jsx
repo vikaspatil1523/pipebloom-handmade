@@ -1,5 +1,4 @@
-import { Heart, ShoppingBag } from 'lucide-react'
-import OrderButtons, { ColourSelect } from './OrderButtons.jsx'
+import { Heart } from 'lucide-react'
 import SmartImage from './SmartImage.jsx'
 import { fullName } from '../data/storeConfig.js'
 import { useStore } from '../context/StoreContext.jsx'
@@ -26,11 +25,6 @@ export default function ProductCard({ product }) {
         >
           <Heart size={17} fill={liked ? 'currentColor' : 'none'} />
         </button>
-        {!sold && (
-          <button className="quick-cart" onClick={() => addToCart(product.id)} aria-label={`Add to cart: ${product.name}`}>
-            <ShoppingBag size={17} />
-          </button>
-        )}
       </div>
       <div className="card-body">
         <h3><a href={href(`/product/${product.id}`)}>{product.name}</a></h3>
@@ -38,9 +32,12 @@ export default function ProductCard({ product }) {
           <strong className={price == null ? 'ask' : ''}>{money(price)}</strong>
           {product.discountPrice != null && <del>{money(product.price)}</del>}
         </p>
-        {!sold && <ColourSelect product={product} />}
-        <OrderButtons product={product} small />
-        <a className="text-btn card-more" href={href(`/product/${product.id}`)}>View Details</a>
+        <div className="card-buy">
+          <button type="button" className="btn small outline block" disabled={sold} onClick={() => addToCart(product.id)}>Add to Cart</button>
+          {sold
+            ? <button type="button" className="btn small block" disabled>Sold out</button>
+            : <a className="btn small block" href={href(`/product/${product.id}`)}>Buy Now</a>}
+        </div>
       </div>
     </article>
   )

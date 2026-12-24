@@ -2,7 +2,7 @@ import { useState } from 'react'
 import ProductGrid from '../components/ProductGrid.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
 import { matches } from '../components/SearchOverlay.jsx'
-import { products, categories } from '../data/catalog.js'
+import { products } from '../data/catalog.js'
 import { priceOf } from '../utils/format.js'
 import { href } from '../utils/router.js'
 
@@ -17,12 +17,6 @@ export default function Shop({ query }) {
     <div className="section page">
       <SectionHeading as="h1" title={category || (q ? `Results for “${q}”` : 'Shop All')} subtitle={`${list.length} handmade ${list.length === 1 ? 'find' : 'finds'}`} />
       <div className="toolbar">
-        <div className="chips">
-          <a className={!category ? 'on' : ''} href={href('/shop')}>All</a>
-          {categories.map((c) => (
-            <a key={c.name} className={category === c.name ? 'on' : ''} href={href(`/shop?category=${encodeURIComponent(c.name)}`)}>{c.name}</a>
-          ))}
-        </div>
         <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort products">
           <option value="default">Sort: Recommended</option>
           <option value="low">Price: low to high</option>
