@@ -10,6 +10,8 @@ import SearchOverlay from './components/SearchOverlay.jsx'
 import Home from './pages/Home.jsx'
 import Shop from './pages/Shop.jsx'
 import Product from './pages/Product.jsx'
+import Print from './pages/Print.jsx'
+import PrintOrder from './pages/PrintOrder.jsx'
 import Cart from './pages/Cart.jsx'
 import Order from './pages/Order.jsx'
 import Policy from './pages/Policy.jsx'
@@ -43,15 +45,22 @@ export default function App() {
   const admin = adminPath || authReturn.current
 
   useEffect(() => {
-    const title = { '/shop': 'Shop', '/best-sellers': 'Best Sellers', '/new-arrivals': 'New Arrivals', '/cart': 'Your cart', '/checkout': 'Checkout', '/order': 'Your order', '/wishlist': 'Wishlist', '/about': 'About', '/contact': 'Contact', '/pay': 'Pay by UPI' }[path]
+    const title = { '/shop': 'Shop', '/best-sellers': 'Best Sellers', '/new-arrivals': 'New Arrivals', '/cart': 'Your cart', '/checkout': 'Checkout', '/print': 'Print Services', '/order': 'Your order', '/wishlist': 'Wishlist', '/about': 'About', '/contact': 'Contact', '/pay': 'Pay by UPI' }[path]
     document.title = title ? `${title} | ${fullName}` : `${fullName} | ${storeConfig.category}`
     if (admin) document.title = 'Admin | ' + fullName
   }, [path, version, admin])
 
-  const pages = { '/': <Home />, '/shop': <Shop query={query} />, '/new-arrivals': <NewArrivals />, '/best-sellers': <BestSellers />, '/pay': <Pay />, '/cart': <Cart />, '/checkout': <Checkout />, '/order': <Order />, '/wishlist': <Wishlist />, '/about': <About />, '/contact': <Contact /> }
+  const pages = { '/': <Home />, '/shop': <Shop query={query} />, '/new-arrivals': <NewArrivals />, '/best-sellers': <BestSellers />, '/pay': <Pay />, '/cart': <Cart />, '/checkout': <Checkout key={query.get('buy') ? 'buy' : 'cart'} buy={query.get('buy') === '1'} />, '/print': <Print />, '/order': <Order />, '/wishlist': <Wishlist />, '/about': <About />, '/contact': <Contact /> }
   const productId = path.match(/^\/product\/([^/]+)$/)?.[1]
 
   const policy = path.match(/^\/policy\/([a-z]+)$/)?.[1]
+
+  const printBulk = path === '/print/bulk'
+  const printForm = path.match(/^\/print\/([a-z-]+)\/order$/)?.[1]
+  const printCategory = !printBulk && path.match(/^\/print\/([a-z-]+)$/)?.[1]
+  const printPage = printBulk ? <PrintOrder key="bulk" category="bulk" />
+    : printForm ? <PrintOrder key={printForm} category={printForm} productId={query.get('product')} />
+    : printCategory ? <Print category={printCategory} /> : null
 
   if (admin)
     return (
@@ -66,7 +75,7 @@ export default function App() {
       <AnnouncementBar />
       <Header path={path} onSearch={() => setSearch(true)} />
       <main key={path} className="page-enter">
-        {productId ? <Product id={productId} /> : policy ? <Policy id={policy} /> : pages[path] || <NotFound />}
+        {productId ? <Product id={productId} /> : policy ? <Policy id={policy} /> : printPage || pages[path] || <NotFound />}
       </main>
       <Footer />
       <BottomNav path={path} />

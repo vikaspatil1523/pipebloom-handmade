@@ -36,7 +36,7 @@ export default function Payments({ say, fail }) {
 
   return (
     <>
-      <div className="a-head"><h1>All Orders</h1><button className="btn outline" onClick={load}>Refresh</button></div>
+      <div className="a-head"><h1>Payment Verification</h1><button className="btn outline" onClick={load}>Refresh</button></div>
       <p className="muted">Cashfree orders are marked Paid only after our server confirms them with Cashfree. For Direct UPI orders, check your bank before marking Verified.</p>
       <div className="a-filters">
         <input type="search" placeholder="Order ID, name, phone, email or transaction" aria-label="Search orders" value={q} onChange={(e) => setQ(e.target.value)} />

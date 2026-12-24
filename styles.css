@@ -182,3 +182,30 @@ ul,ol{list-style:none;margin:0;padding:0}
 .receipt-to{background:var(--blush);border-radius:10px;padding:12px 14px;font-size:14px;overflow-wrap:anywhere}
 .policy>p{white-space:pre-wrap;line-height:1.7;overflow-wrap:anywhere}
 .policy-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-size:13px}
+
+/* Order buttons, colour choice and Print Services */
+.btn.wa{background:#14764a;border-color:#14764a;color:#fff}
+.btn.wa:hover{background:#0f5c3a;border-color:#0f5c3a;color:#fff}
+.order-buttons{display:grid;gap:8px}
+.order-buttons.compact .btn{min-width:0;padding:8px 4px;font-size:12px;gap:5px}
+.card-more{display:block;text-align:center;font-size:12px;margin-top:6px}
+.colour-pick,.custom-pick{display:grid;gap:4px;font-size:12px;font-weight:600;margin-bottom:8px}
+.colour-pick select,.custom-pick textarea,.summary select,.print-form select,.print-form input,.print-form textarea{width:100%;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;font-weight:400;background:#fff}
+.card .colour-pick select{font-size:13px}
+.choose{display:grid;gap:8px}
+.print-form{max-width:560px;margin-inline:auto;display:grid;gap:12px}
+.print-form label{display:grid;gap:5px;font-size:13px;font-weight:600;min-width:0}
+.print-form p{margin:0}
+.print-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:24px}
+.print-tabs a{padding:7px 14px;border:1px solid var(--line);border-radius:999px;font-size:13px;background:#fff}
+.print-tabs a.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.print-section{margin-bottom:30px}.print-section h2{margin-bottom:12px}
+.print-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px}
+.print-card .card-media .no-photo{aspect-ratio:4/3;display:grid;place-content:center;justify-items:center;gap:8px;background:var(--blush);color:var(--primary);font-size:13px}
+.print-card p{font-size:13px;color:var(--muted)}.print-card .specs{white-space:pre-line}
+.center{text-align:center}
+.mobile-nav summary{display:flex;justify-content:space-between;align-items:center;padding:12px 4px;font-size:17px;border-bottom:1px solid var(--line);cursor:pointer;list-style:none}
+.mobile-nav summary::-webkit-details-marker{display:none}
+.mobile-nav details[open] summary svg{transform:rotate(180deg)}
+.mobile-nav details a{display:block}
+.dropdown>button.active{color:var(--primary)}

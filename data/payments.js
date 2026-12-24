@@ -23,6 +23,15 @@ export const submitUpiPayment = (token, utr, screenshot) => rpc('submit_upi_paym
 // Cashfree: everything goes through our server function. The website never holds Cashfree keys.
 export const gateway = (action, data = {}) => call('/functions/v1/cashfree', JSON.stringify({ action, ...data }))
 
+// Print enquiries are saved so they show in Admin; artwork goes to private storage.
+export const createPrintOrder = (requestId, details) => rpc('create_print_order', { p_request_id: requestId, p: details })
+export async function uploadArtwork(token, file) {
+  const ext = { 'image/webp': 'webp', 'image/png': 'png', 'image/jpeg': 'jpg', 'application/pdf': 'pdf' }[file.type]
+  const path = `${token}/${Date.now()}.${ext}`
+  await call(`/storage/v1/object/print-artwork/${path}`, file, { 'Content-Type': file.type })
+  await rpc('attach_artwork', { p_token: token, p_path: path })
+}
+
 export async function uploadProof(token, blob) {
   const ext = { 'image/webp': 'webp', 'image/png': 'png', 'image/jpeg': 'jpg' }[blob.type]
   const path = `${token}/${Date.now()}.${ext}`

@@ -74,7 +74,7 @@ export default function PaymentSettings({ say, fail, reload }) {
             : !server.configured ? 'Payment server is running, but the Cashfree keys are not added yet.'
             : server.mode === 'production' ? 'Ready. LIVE mode: customers pay real money.'
             : 'Ready. TEST mode: no real money. Switch off after testing, until you go live.'}</p>
-          <label className="a-check"><input type="checkbox" checked={form.gateway_enabled} onChange={(e) => setForm({ ...form, gateway_enabled: e.target.checked })} /> Show “Pay Now” (Cashfree) at checkout</label>
+          <label className="a-check"><input type="checkbox" checked={form.gateway_enabled} onChange={(e) => setForm({ ...form, gateway_enabled: e.target.checked })} /> Show “Pay Online” (Cashfree) at checkout</label>
           <p className="muted">Keys are entered only in Supabase > Edge Functions > Secrets. Never paste them here. Delivery charge above applies to Cashfree orders too.</p>
         </section>
         <section className="a-box">
