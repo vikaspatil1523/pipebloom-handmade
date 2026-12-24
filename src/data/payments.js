@@ -20,6 +20,8 @@ const rpc = (name, args) => call(`/rest/v1/rpc/${name}`, JSON.stringify(args))
 export const createUpiOrder = (requestId, customer, items) => rpc('create_upi_order', { p_request_id: requestId, p_customer: customer, p_items: items })
 export const submitUpiPayment = (token, utr, screenshot) => rpc('submit_upi_payment', { p_token: token, p_utr: utr, p_screenshot: screenshot })
 
+export const createQuickUpiOrder = (requestId, name, phone, utr, items) => rpc('create_quick_upi_order', { p_request_id: requestId, p_name: name, p_phone: phone, p_utr: utr, p_items: items })
+
 // Cashfree: everything goes through our server function. The website never holds Cashfree keys.
 export const gateway = (action, data = {}) => call('/functions/v1/cashfree', JSON.stringify({ action, ...data }))
 

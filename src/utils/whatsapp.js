@@ -66,15 +66,16 @@ export const printMessage = (o) => [
   ...(o.email ? [`Email: ${o.email}`] : []),
 ].join('\n')
 
-export const upiPaidMessage = (product, qty, options, total) => [
+export const upiPaidMessage = (product, qty, options, total, order) => [
   `Hello ${fullName}!`,
   'I have paid by UPI. Please check and confirm my order.',
   '',
   itemBlock(product, qty),
   ...optionLines(options),
   `Amount paid (with delivery): ₹${total}`,
+  ...(order ? [`Order ID: ${order.order_no}`, `UTR: ${order.utr}`] : []),
   '',
-  'My name:',
+  `My name: ${order?.name || ''}`,
   'Delivery address:',
   'PIN code:',
 ].join('\n')

@@ -102,7 +102,7 @@ function Order({ order: o, onClose, reload, say, fail }) {
     <Modal title={o.order_no} onClose={onClose}>
       <dl className="a-facts">
         <dt>Customer</dt><dd>{o.customer_name}<br /><a href={`tel:${o.phone}`}>{o.phone}</a>{o.email && <><br /><a href={`mailto:${o.email}`}>{o.email}</a></>}</dd>
-        <dt>Deliver to</dt><dd>{o.address}, {o.pincode}</dd>
+        <dt>Deliver to</dt><dd>{[o.address, o.pincode].filter(Boolean).join(', ')}</dd>
         {o.note && <><dt>Note</dt><dd>{o.note}</dd></>}
         <dt>Items</dt>
         <dd>{o.order_items.map((i) => (
