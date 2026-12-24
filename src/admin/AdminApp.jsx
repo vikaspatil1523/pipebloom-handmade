@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Award, ExternalLink, FolderTree, Images, LayoutDashboard, LogOut, Menu, Package, PlusCircle, Settings, Sparkles, UserRound, Palette, Printer, ClipboardList, IndianRupee, QrCode } from 'lucide-react'
+import { Award, ExternalLink, FolderTree, Images, LayoutDashboard, LogOut, Menu, Package, PlusCircle, Settings, Sparkles, UserRound, Palette, Printer, ClipboardList, Truck, IndianRupee, QrCode } from 'lucide-react'
 import { db, isRecovery, linkError } from './supabase.js'
 import { loadCatalog } from '../data/catalog.js'
 import { loadAll } from './api.js'
@@ -17,6 +17,7 @@ import Profile from './pages/Profile.jsx'
 import Colours from './pages/Colours.jsx'
 import PrintProducts from './pages/PrintProducts.jsx'
 import PrintOrders from './pages/PrintOrders.jsx'
+import DeliverySettings from './pages/DeliverySettings.jsx'
 import Payments from './pages/Payments.jsx'
 import PaymentSettings from './pages/PaymentSettings.jsx'
 import './admin.css'
@@ -29,6 +30,7 @@ const MENU = [
   ['/admin/colours', 'Bouquet Colour Variants', Palette],
   ['/admin/print-products', 'Print Products', Printer],
   ['/admin/print-orders', 'Print Orders', ClipboardList],
+  ['/admin/delivery', 'Delivery Settings', Truck],
   ['/admin/categories', 'Categories', FolderTree],
   ['/admin/images', 'Image Library', Images],
   ['/admin/best-sellers', 'Best Sellers', Award],
@@ -135,6 +137,7 @@ function Panel({ path, admin, setAdmin }) {
       case '/admin/colours': return <Colours {...shared} />
       case '/admin/print-products': return <PrintProducts {...shared} />
       case '/admin/print-orders': return <PrintOrders {...shared} />
+      case '/admin/delivery': return <DeliverySettings {...shared} />
       case '/admin/payments': return <Payments {...shared} />
       case '/admin/payment-settings': return <PaymentSettings {...shared} />
       case '/admin/products': return <Products {...shared} />

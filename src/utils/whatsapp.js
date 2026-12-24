@@ -26,9 +26,14 @@ const optionLines = (options = {}) => Object.entries(options).filter(([, v]) => 
 export const productMessage = (product, qty = 1, options) => compose([[itemBlock(product, qty), ...optionLines(options)].join('\n')])
 
 // lines = cart items; customer is added when the order form has been filled in.
-export function orderMessage(lines, total, customer) {
+export function orderMessage(lines, total, customer, delivery) {
   const body = [lines.map((l) => [itemBlock(l.product, l.qty), ...optionLines(l.options)].join('\n')).join('\n\n')]
-  if (lines.length > 1) {
+  if (delivery) {
+    body.push('', `Product Subtotal: ${delivery.subtotal == null ? 'To be confirmed' : money(delivery.subtotal)}`,
+      ...(delivery.km == null ? [] : [`Delivery Distance: ${delivery.km} km`]),
+      `Delivery Charges: ${money(delivery.charge)}`,
+      `Grand Total: ${delivery.subtotal == null ? 'To be confirmed' : money(delivery.subtotal + delivery.charge)}`)
+  } else if (lines.length > 1) {
     const unpriced = lines.some((l) => priceOf(l.product) == null)
     body.push('', `Grand total: ${unpriced ? 'To be confirmed' : money(total)}`)
   }
@@ -66,18 +71,19 @@ export const printMessage = (o) => [
   ...(o.email ? [`Email: ${o.email}`] : []),
 ].join('\n')
 
-export const upiPaidMessage = (product, qty, options, total, order) => [
+export const upiPaidMessage = (product, qty, options, total, order, delivery) => [
   `Hello ${fullName}!`,
   'I have paid by UPI. Please check and confirm my order.',
   '',
   itemBlock(product, qty),
   ...optionLines(options),
+  ...(delivery ? [...(delivery.km == null ? [] : [`Delivery Distance: ${delivery.km} km`]), `Delivery Charges: ₹${delivery.charge}`] : []),
   `Amount paid (with delivery): ₹${total}`,
   ...(order ? [`Order ID: ${order.order_no}`, `UTR: ${order.utr}`] : []),
   '',
   `My name: ${order?.name || ''}`,
-  'Delivery address:',
-  'PIN code:',
+  `Delivery address: ${delivery?.address || ''}`,
+  `PIN code: ${delivery?.pincode || ''}`,
 ].join('\n')
 
 // Order saved on the website and paid (or claimed paid) by UPI. Never says "paid".

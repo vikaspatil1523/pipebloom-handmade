@@ -109,6 +109,12 @@ function Order({ order: o, onClose, reload, say, fail }) {
           <div key={i.id}>{i.name} ({i.sku}) × {i.qty} at {money(Number(i.unit_price))}
             {Object.entries(i.options).map(([k, v]) => <small key={k}> {k}: {String(v)}</small>)}</div>
         ))}<div>Delivery {money(Number(o.delivery_charge))}</div></dd>
+        {o.delivery_method && (
+          <><dt>Delivery</dt><dd>
+            {o.delivery_method === 'override' ? 'Charge approved by admin' : `${o.delivery_km} km by road`}
+            {o.delivery_lat != null && <><br /><a href={`https://www.google.com/maps?q=${o.delivery_lat},${o.delivery_lng}`} target="_blank" rel="noreferrer">Check the pin on a map</a></>}
+          </dd></>
+        )}
         <dt>Amount</dt><dd><b>{money(Number(o.total))}</b></dd>
         <dt>Method</dt><dd>{method(o)}{isTest(o) ? ' (TEST, no real money)' : ''}</dd>
         <dt>Transaction reference</dt><dd>{reference(o) || 'None yet'}</dd>

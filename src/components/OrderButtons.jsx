@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { CreditCard, MessageCircle, Smartphone } from 'lucide-react'
 import UpiPopup from './UpiPopup.jsx'
+import { useDeliveryConfig } from '../data/delivery.js'
 import { loadPaymentSettings } from '../data/payments.js'
 import { useStore } from '../context/StoreContext.jsx'
 import { colourOf, describe, saveBuyNow, setOption, useOptions } from '../utils/options.js'
@@ -43,6 +44,7 @@ export function ColourSwatches({ product }) {
 export default function OrderButtons({ product, qty = 1, small = false }) {
   const all = useOptions()
   const { notify } = useStore()
+  const distance = useDeliveryConfig()?.enabled
   const [upi, setUpi] = useState(false)
   const [settings, setSettings] = useState(null)
   const [cards, setCards] = useState(false)
@@ -57,7 +59,7 @@ export default function OrderButtons({ product, qty = 1, small = false }) {
     notify('Please choose a colour first.')
     return false
   }
-  const whatsapp = () => ready() && (openWhatsApp(productMessage(product, qty, describe(all, product))) || notify('WhatsApp ordering is not set up yet.'))
+  const whatsapp = () => ready() && (openWhatsApp(productMessage(product, qty, { ...describe(all, product), ...(distance ? { 'Delivery charges': 'extra, as per distance' } : {}) })) || notify('WhatsApp ordering is not set up yet.'))
   const payOnline = () => {
     if (!ready()) return
     saveBuyNow({ id: product.id, qty })

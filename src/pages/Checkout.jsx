@@ -6,6 +6,8 @@ import { useStore } from '../context/StoreContext.jsx'
 import { storeConfig } from '../data/storeConfig.js'
 import { colourOf, describe, readBuyNow, saveBuyNow, setOption, useOptions } from '../utils/options.js'
 import { findProduct } from '../context/StoreContext.jsx'
+import DeliveryLocation from '../components/DeliveryLocation.jsx'
+import { useDelivery } from '../data/delivery.js'
 import { money, priceOf } from '../utils/format.js'
 import { href } from '../utils/router.js'
 import { createUpiOrder, gateway, newId, readPending, savePending, usePaymentSettings } from '../data/payments.js'
@@ -58,8 +60,16 @@ export default function Checkout({ buy = false }) {
     return Boolean(missing)
   }
 
+  const delivering = useDelivery({ address: form.address, pincode: form.pincode, phone: form.phone, items: lines.map((l) => ({ slug: l.id, qty: l.qty })) })
   const free = storeConfig.freeShippingAbove && subtotal >= storeConfig.freeShippingAbove
-  const delivery = free ? 0 : Number(payments?.delivery_charge || 0)
+  const delivery = delivering.enabled ? Number(delivering.charge ?? 0) : free ? 0 : Number(payments?.delivery_charge || 0)
+  const measured = delivering.enabled ? { subtotal: unpriced ? null : subtotal, km: delivering.km, charge: delivery } : null
+  // Nothing can be ordered until the delivery charge is known.
+  const needsDelivery = () => {
+    if (delivering.ready) return false
+    setPayError(delivering.price?.message || 'Please confirm your delivery location on the map first.')
+    return true
+  }
   const canPayOnline = online && server?.configured && !unpriced
 
   const field = (key, label, props = {}, Tag = 'input') => (
@@ -87,19 +97,20 @@ export default function Checkout({ buy = false }) {
 
   const payNow = async () => {
     const clean = validate(true)
-    if (!clean || busy || needsColour()) return
+    if (!clean || busy || needsColour() || needsDelivery()) return
     setBusy(true); setPayError('')
     const items = chosen()
     // Same cart and details = same order, even after a reload or a cancelled payment.
-    const key = JSON.stringify([clean, items])
+    const customer = { ...clean, ...delivering.fields }
+    const key = JSON.stringify([customer, items])
     let saved = lastAttempt()
     if (saved?.key !== key) saved = { key, id: newId() }
     saveAttempt(saved)
     try {
-      let result = await gateway('create', { requestId: saved.id, customer: clean, items })
+      let result = await gateway('create', { requestId: saved.id, customer, items })
       if (result.expired) {
         saved = { key, id: newId() }; saveAttempt(saved)
-        result = await gateway('create', { requestId: saved.id, customer: clean, items })
+        result = await gateway('create', { requestId: saved.id, customer, items })
       }
       if (result.expired) throw new Error('This payment has expired. Please try again.')
       saveLastOrder({ token: result.token, cart: buy ? [] : items })
@@ -107,15 +118,15 @@ export default function Checkout({ buy = false }) {
       const cashfree = await loadCashfree(result.mode)
       const opened = await cashfree.checkout({ paymentSessionId: result.sessionId, redirectTarget: '_self' })
       if (opened?.error) throw new Error(opened.error.message || 'The payment page did not open.')
-    } catch (x) { setPayError(x.message) }
+    } catch (x) { setPayError(x.message); delivering.refresh() }
     setBusy(false)
   }
 
   const submit = (e) => {
     e.preventDefault()
     const clean = validate()
-    if (!clean || !hasWhatsApp() || needsColour()) return
-    const message = orderMessage(withOptions(), subtotal, clean)
+    if (!clean || !hasWhatsApp() || needsColour() || needsDelivery()) return
+    const message = orderMessage(withOptions(), subtotal, clean, measured)
     openWhatsApp(message)
     setSent(whatsappLink(message))
   }
@@ -123,17 +134,18 @@ export default function Checkout({ buy = false }) {
   const upiOn = payments?.upi_enabled
   const payOnline = async () => {
     const clean = validate()
-    if (!clean || busy || needsColour()) return
+    if (!clean || busy || needsColour() || needsDelivery()) return
     setBusy(true); setPayError('')
     const items = chosen()
     // The same cart and details reuse the same id, so a double tap cannot create two orders.
-    const key = JSON.stringify([clean, items])
+    const customer = { ...clean, ...delivering.fields }
+    const key = JSON.stringify([customer, items])
     if (attempt.current.key !== key) attempt.current = { key, id: newId() }
     try {
-      const order = await createUpiOrder(attempt.current.id, clean, items)
-      savePending({ ...order, customer: clean, cart: buy ? [] : items })
+      const order = await createUpiOrder(attempt.current.id, customer, items)
+      savePending({ ...order, customer: clean, delivery_km: delivering.km, cart: buy ? [] : items })
       navigate('/pay')
-    } catch (x) { setPayError(x.message) }
+    } catch (x) { setPayError(x.message); delivering.refresh() }
     setBusy(false)
   }
 
@@ -166,13 +178,15 @@ export default function Checkout({ buy = false }) {
           {field('email', 'Email', { type: 'email', autoComplete: 'email' })}
           {field('address', 'Delivery address (house, street, area, city, state)', { rows: 3, autoComplete: 'street-address' }, 'textarea')}
           {field('pincode', 'PIN code', { inputMode: 'numeric', maxLength: 6, autoComplete: 'postal-code' })}
+          {delivering.enabled && <DeliveryLocation delivery={delivering} address={form.address} pincode={form.pincode} />}
+          {delivering.config?.failed && <p className="warning" role="alert">We could not load delivery charges. Please refresh the page.</p>}
           {field('note', 'Gift message or note (optional)', { rows: 2 }, 'textarea')}
           {!hasWhatsApp() && (
             <p className="warning" role="alert">Online ordering isn’t switched on yet. Please email {storeConfig.contactEmail}.</p>
           )}
 
-          <button type="button" className="btn large block" disabled={busy || !canPayOnline} onClick={payNow}>
-            {busy ? 'Please wait…' : unpriced ? 'Pay Online' : `Pay Online · ${money(subtotal + delivery)}`}
+          <button type="button" className="btn large block" disabled={busy || !canPayOnline || !delivering.ready} onClick={payNow}>
+            {busy ? 'Please wait…' : unpriced || !delivering.ready ? 'Pay Online' : `Pay Online · ${money(subtotal + delivery)}`}
           </button>
           <p className="muted">
             {unpriced ? 'Online payment needs a price on every item. Please order on WhatsApp.'
@@ -182,9 +196,9 @@ export default function Checkout({ buy = false }) {
           </p>
           {payError && <p className="warning" role="alert">{payError}</p>}
           {upiOn && (
-            <button type="button" className="btn large block outline" disabled={busy || unpriced} onClick={payOnline}>Pay directly by UPI</button>
+            <button type="button" className="btn large block outline" disabled={busy || unpriced || !delivering.ready} onClick={payOnline}>Pay directly by UPI</button>
           )}
-          <button className="btn large block wa" disabled={!hasWhatsApp()}>Order on WhatsApp</button>
+          <button className="btn large block wa" disabled={!hasWhatsApp() || !delivering.ready}>Order on WhatsApp</button>
           {sent && (
             <div className="confirm" role="status" ref={(el) => el?.scrollIntoView({ block: 'nearest' })}>
               <h3>Almost done!</h3>
@@ -223,9 +237,12 @@ export default function Checkout({ buy = false }) {
               </li>
             ))}
           </ul>
-          <p className="sum-row"><span>Subtotal</span><span>{unpriced ? 'To be confirmed' : money(subtotal)}</span></p>
-          <p className="sum-row"><span>Delivery</span><span>{unpriced ? '—' : delivery ? money(delivery) : 'Free'}</span></p>
-          <p className="total"><span>Final total</span><strong>{unpriced ? 'To be confirmed' : money(subtotal + delivery)}</strong></p>
+          <p className="sum-row"><span>Product Subtotal</span><span>{unpriced ? 'To be confirmed' : money(subtotal)}</span></p>
+          {delivering.enabled && <p className="sum-row"><span>Delivery Distance</span><span>{delivering.km == null ? '—' : `${delivering.km} km`}</span></p>}
+          <p className="sum-row"><span>Delivery Charges</span><span>
+            {delivering.enabled ? (delivering.charge == null ? 'Confirm location' : delivery ? money(delivery) : 'Free') : unpriced ? '—' : delivery ? money(delivery) : 'Free'}
+          </span></p>
+          <p className="total"><span>Grand Total</span><strong>{unpriced ? 'To be confirmed' : !delivering.ready ? '—' : money(subtotal + delivery)}</strong></p>
           {buy ? <p className="muted">Buying this bouquet only. Your cart is unchanged.</p> : null}
           <a className="text-btn" href={href('/cart')}>{buy ? 'View cart' : 'Back to cart'}</a>
         </aside>
