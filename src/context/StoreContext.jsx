@@ -61,6 +61,10 @@ export function StoreProvider({ children }) {
     setCart((c) => (qty < 1 ? c.filter((i) => i.id !== id) : c.map((i) => (i.id === id ? { ...i, qty: Math.min(qty, 99) } : i))))
   const toggleWish = (id) => setWishlist((w) => (w.includes(id) ? w.filter((x) => x !== id) : [...w, id]))
 
+  // After a UPI order is submitted, take just those quantities out of the cart.
+  const removeOrdered = (ordered = []) =>
+    setCart((c) => c.map((i) => ({ ...i, qty: i.qty - (ordered.find((o) => o.slug === i.id)?.qty || 0) })).filter((i) => i.qty > 0))
+
   const lines = cart
     .map((i) => ({ ...i, product: findProduct(i.id) }))
     .filter((l) => l.product && l.product.inStock !== false)
@@ -71,7 +75,7 @@ export function StoreProvider({ children }) {
 
   return (
     <StoreContext.Provider
-      value={{ lines, count, subtotal, unpriced, addToCart, setQty, wishlist, toggleWish, cartOpen, setCartOpen, toast, notify }}
+      value={{ lines, count, subtotal, unpriced, addToCart, setQty, removeOrdered, wishlist, toggleWish, cartOpen, setCartOpen, toast, notify }}
     >
       {children}
     </StoreContext.Provider>

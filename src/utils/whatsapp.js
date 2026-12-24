@@ -45,6 +45,31 @@ export function orderMessage(lines, total, customer) {
   return compose(body)
 }
 
+// Order saved on the website and paid (or claimed paid) by UPI. Never says "paid".
+export function upiOrderMessage(order) {
+  const c = order.customer
+  return [
+    `Hello ${fullName}!`,
+    'I have placed an order and sent a UPI payment.',
+    `Order ID: ${order.order_no}`,
+    '',
+    ...order.items.flatMap((i) => [
+      `Product: ${i.name}`, `Product ID: ${i.sku}`,
+      ...Object.entries(i.options || {}).map(([k, v]) => `${k}: ${v}`),
+      ...(i.description ? [`Description: ${i.description}`] : []),
+      `Quantity: ${i.qty}`, `Price: ${money(Number(i.unit_price))}`, '',
+    ]),
+    `Delivery charge: ${money(Number(order.delivery_charge))}`,
+    `Total amount: ${money(Number(order.total))}`,
+    'Payment method: Direct UPI',
+    'Payment status: Pending Verification',
+    `UTR / Transaction ID: ${order.utr || (order.hasScreenshot ? 'Screenshot uploaded' : 'Not given')}`,
+    '',
+    `Name: ${c.name}`, `Phone: ${c.phone}`, `Address: ${c.address}`, `PIN code: ${c.pincode}`,
+    ...(c.note ? [`Note: ${c.note}`] : []),
+  ].join('\n')
+}
+
 // Opens WhatsApp for general messages; returns false if no number is set yet.
 export function openWhatsApp(message) {
   if (!hasWhatsApp()) return false

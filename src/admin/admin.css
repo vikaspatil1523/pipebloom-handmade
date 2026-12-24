@@ -71,3 +71,6 @@
   .a-filters,.a-grid{grid-template-columns:1fr}
   .a-list .a-toggles{order:3;width:100%}
 }
+.a-facts{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 12px;font-size:14px}
+.a-facts dt{color:var(--muted)}.a-facts dd{margin:0;overflow-wrap:anywhere}
+.a-proof{display:block;max-width:100%;max-height:320px;border-radius:10px;border:1px solid var(--line);margin-bottom:12px}

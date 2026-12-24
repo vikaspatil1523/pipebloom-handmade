@@ -145,3 +145,21 @@ ul,ol{list-style:none;margin:0;padding:0}
 @media(max-width:360px){.header{padding:6px 8px;gap:4px}.header .logo{gap:6px}.header .logo b{font-size:21px}.header .logo img{width:28px;height:28px}.logo small::before,.logo small::after{width:12px}.bottom-nav a{font-size:10px}}
 
 .loading{display:grid;place-items:center;min-height:70vh;margin:0;font:italic 500 20px var(--serif);color:var(--primary)}
+
+/* UPI payment page */
+.pay{max-width:920px;margin-inline:auto}
+.pay-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;align-items:start}
+.pay-box{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;display:grid;gap:12px;min-width:0}
+.pay>.pay-box{max-width:520px;margin-inline:auto;text-align:center}
+.pay-box h2{font-size:20px}.pay-box p{margin:0}
+.pay-box label{display:grid;gap:5px;font-size:13px;font-weight:600}
+.pay-box input{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fff}
+.pay-sum li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px}
+.pay-sum .pay-total{border-top:1px solid var(--line);font-weight:700;font-size:17px}
+.pay-qr{margin:0;text-align:center;font-size:12px;color:var(--muted)}
+.pay-qr img{width:min(240px,100%);height:auto}
+.pay-id{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--blush);border-radius:10px;padding:10px 12px}
+.pay-id b{display:block;overflow-wrap:anywhere}.pay-id small{display:block;color:var(--muted)}
+.pay-note{background:var(--blush);border-radius:10px;padding:10px 14px;white-space:pre-wrap}
+.pay-status{font-size:17px}
+.checkout form>.btn.block+.btn.block{margin-top:10px}

@@ -15,6 +15,7 @@ import Wishlist from './pages/Wishlist.jsx'
 import About from './pages/About.jsx'
 import Contact from './pages/Contact.jsx'
 import NotFound from './pages/NotFound.jsx'
+import Pay from './pages/Pay.jsx'
 import BestSellers from './pages/BestSellers.jsx'
 import { useCatalog } from './data/catalog.js'
 import { useRoute } from './utils/router.js'
@@ -39,12 +40,12 @@ export default function App() {
   const admin = adminPath || authReturn.current
 
   useEffect(() => {
-    const title = { '/shop': 'Shop', '/best-sellers': 'Best Sellers', '/new-arrivals': 'New Arrivals', '/cart': 'Your order', '/wishlist': 'Wishlist', '/about': 'About', '/contact': 'Contact' }[path]
+    const title = { '/shop': 'Shop', '/best-sellers': 'Best Sellers', '/new-arrivals': 'New Arrivals', '/cart': 'Your order', '/wishlist': 'Wishlist', '/about': 'About', '/contact': 'Contact', '/pay': 'Pay by UPI' }[path]
     document.title = title ? `${title} | ${fullName}` : `${fullName} | ${storeConfig.category}`
     if (admin) document.title = 'Admin | ' + fullName
   }, [path, version, admin])
 
-  const pages = { '/': <Home />, '/shop': <Shop query={query} />, '/new-arrivals': <NewArrivals />, '/best-sellers': <BestSellers />, '/cart': <Checkout />, '/wishlist': <Wishlist />, '/about': <About />, '/contact': <Contact /> }
+  const pages = { '/': <Home />, '/shop': <Shop query={query} />, '/new-arrivals': <NewArrivals />, '/best-sellers': <BestSellers />, '/pay': <Pay />, '/cart': <Checkout />, '/wishlist': <Wishlist />, '/about': <About />, '/contact': <Contact /> }
   const productId = path.match(/^\/product\/([^/]+)$/)?.[1]
 
   if (admin)
