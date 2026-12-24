@@ -247,3 +247,18 @@
   .print-card .card-body>p:not(.price){display:none}
   .print-card .btn{font-size:11px;padding:6px 4px;line-height:1.25}
 }
+
+/* Shop by Collection: 3 per row on mobile */
+@media(max-width:700px){
+  .categories{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .categories a{min-width:0}
+  .categories a>span:not(.smart-img){font-size:10.5px;line-height:1.3;padding:7px 3px;overflow-wrap:anywhere}
+}
+
+/* Uploaded mobile banner: fills the banner, text stays on the left over it */
+@media(max-width:700px){
+  .hero.own-mobile .hero-media{grid-column:1/-1}
+  .hero.own-mobile .hero-media .smart-img{-webkit-mask-image:none;mask-image:none}
+  .hero.own-mobile .hero-media img{object-position:center}
+  .hero.own-mobile .hero-copy{z-index:1}
+}

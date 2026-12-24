@@ -81,6 +81,7 @@ export function imageUses({ products, categories, settings, payment, print }) {
   products.forEach((p) => [p.main_image, ...p.gallery_images].forEach((u) => add(u, p.name)))
   categories.forEach((c) => add(c.image, `${c.name} category`))
   add(settings?.hero_image, 'Homepage banner')
+  add(settings?.hero_image_mobile, 'Mobile banner')
   add(settings?.logo, 'Logo')
   settings?.instagram_posts?.forEach((u) => add(u, 'Instagram photos'))
   add(payment?.qr_image, 'UPI QR code')

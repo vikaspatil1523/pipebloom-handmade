@@ -8,6 +8,7 @@ export default function StoreSettings({ data, run, fail }) {
   const [form, setForm] = useState(() => s && { ...s, announcements: s.announcements.join('\n') })
   const [logo, setLogo] = useState(() => s && { url: s.logo })
   const [hero, setHero] = useState(() => s && { url: s.hero_image })
+  const [phone, setPhone] = useState(() => (s?.hero_image_mobile ? { url: s.hero_image_mobile } : null))
   const [busy, setBusy] = useState(false)
   const [photos, setPhotos] = useState(() => (s?.instagram_posts || []).filter(isPhoto).map((url) => ({ url })))
   if (!s) return <p className="a-msg error">Settings are missing. Run supabase/01_setup.sql again.</p>
@@ -29,10 +30,12 @@ export default function StoreSettings({ data, run, fail }) {
     if (photos.length > 8) return fail('Keep up to 8 Instagram photos. Remove the extra ones.')
     if (photos.length && s.instagram_posts === undefined) return fail('Run supabase/06_instagram_posts.sql in Supabase first, then reload.')
     if (!logo || !hero) return fail('A logo and a banner image are required.')
+    if (phone && s.hero_image_mobile === undefined) return fail('Run supabase/09_mobile_banner.sql in Supabase first, then reload.')
     setBusy(true)
     await run(async () => {
       const send = async (item, name) => (item.blob ? uploadImage(item.blob, 'branding', name) : item.url)
       const [logoUrl, heroUrl] = [await send(logo, 'logo'), await send(hero, 'banner')]
+      const phoneUrl = phone ? await send(phone, 'banner-mobile') : ''
       const posts = []
       for (const item of photos) posts.push(await send(item, 'instagram'))
       await saveSettings({
@@ -41,9 +44,10 @@ export default function StoreSettings({ data, run, fail }) {
         free_shipping_above: Math.max(0, Math.floor(Number(form.free_shipping_above)) || 0),
         hero_heading: form.hero_heading.trim(), hero_highlight: form.hero_highlight.trim(), hero_description: form.hero_description.trim(),
         logo: logoUrl, hero_image: heroUrl,
+        ...(s.hero_image_mobile === undefined ? {} : { hero_image_mobile: phoneUrl }),
         ...(s.instagram_posts === undefined ? {} : { instagram_posts: posts }),
       })
-      setLogo({ url: logoUrl }); setHero({ url: heroUrl }); setPhotos(posts.map((url) => ({ url })))
+      setPhone(phoneUrl ? { url: phoneUrl } : null); setLogo({ url: logoUrl }); setHero({ url: heroUrl }); setPhotos(posts.map((url) => ({ url })))
     }, 'Settings saved. The website shows them on its next load.')
     setBusy(false)
   }
@@ -67,7 +71,8 @@ export default function StoreSettings({ data, run, fail }) {
           {input('hero_heading', 'Heading')}
           {input('hero_highlight', 'Highlighted last word')}
           <label className="wide">Description<textarea rows={2} value={form.hero_description} onChange={(e) => setForm({ ...form, hero_description: e.target.value })} /></label>
-          <div className="wide"><ImageField label="Hero image" value={hero} onChange={setHero} library={['images/banners/pastel-bouquet-banner.webp']} onError={fail} /></div>
+          <div className="wide"><ImageField label="Desktop banner" hint="Wide photo, about 1600 × 670. Keep the left half plain: the heading sits there." value={hero} onChange={setHero} library={['images/banners/pastel-bouquet-banner.webp']} onError={fail} /></div>
+          <div className="wide"><ImageField label="Mobile banner" hint="Optional. About 1080 × 900, flowers on the right, left half plain. Leave empty to use the desktop banner on phones." value={phone} onChange={setPhone} onError={fail} /></div>
           <div className="wide"><ImageField label="Store logo" value={logo} onChange={setLogo} library={['images/logo.svg']} onError={fail} /></div>
         </section>
         <div className="a-row end"><button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Save settings'}</button></div>

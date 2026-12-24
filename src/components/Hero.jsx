@@ -14,15 +14,25 @@ export default function Hero() {
     return () => clearTimeout(t)
   }, [i, paused, slides.length])
   const s = slides[i]
+  const [phone, setPhone] = useState(() => window.matchMedia('(max-width:700px)').matches)
+  useEffect(() => {
+    const m = window.matchMedia('(max-width:700px)')
+    const change = () => setPhone(m.matches)
+    m.addEventListener('change', change)
+    return () => m.removeEventListener('change', change)
+  }, [])
+  // A banner made for phones fills the whole width; without one, phones show the desktop photo on the right.
+  const own = phone && Boolean(s.mobileImage)
+  const image = own ? s.mobileImage : s.image
   return (
-    <section className="hero" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
+    <section className={`hero ${own ? 'own-mobile' : ''}`} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
       <div className="hero-copy" key={`copy-${i}`}>
         <h1>{s.heading} <em>{s.highlight}</em></h1>
         <p>{s.description}</p>
         <a className="btn large" href={href(s.buttonLink)}>{s.buttonText} <ArrowRight size={17} /></a>
       </div>
       <div className="hero-media" key={`img-${i}`}>
-        <SmartImage src={s.image} alt={`${fullName} handmade flowers`} eager />
+        <SmartImage key={image} src={image} alt={`${fullName} handmade flowers`} eager />
       </div>
       {slides.length > 1 && (
         <div className="dots">

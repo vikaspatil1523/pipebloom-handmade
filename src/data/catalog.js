@@ -64,7 +64,7 @@ function apply({ rows, cats, settings: s }) {
       freeShippingAbove: s.free_shipping_above,
       logo: s.logo,
     })
-    storeConfig.hero = [{ ...storeConfig.hero[0], heading: s.hero_heading, highlight: s.hero_highlight, description: s.hero_description, image: s.hero_image }]
+    storeConfig.hero = [{ ...storeConfig.hero[0], heading: s.hero_heading, highlight: s.hero_highlight, description: s.hero_description, image: s.hero_image, mobileImage: s.hero_image_mobile || '' }]
     refreshName()
   }
 }
