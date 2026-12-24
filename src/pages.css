@@ -281,3 +281,9 @@
 .popup-banner::backdrop{background:rgba(50,15,28,.55)}
 .popup-banner img{display:block;max-width:100%;max-height:88dvh;margin:0 auto;border-radius:16px}
 .popup-close{position:absolute;top:-10px;right:-6px;z-index:1;width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:var(--shadow)}
+
+/* Offer design spans the full width at its own shape: no side gaps, nothing cut off */
+.hero.offer.natural{display:block;min-height:0;height:auto}
+.hero.offer.natural .hero-offer{position:static}
+.hero.offer.natural .hero-offer .smart-img{display:block;height:auto}
+.hero.offer.natural .hero-offer .smart-img img{width:100%;height:auto}

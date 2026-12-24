@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react'
 import SmartImage from './SmartImage.jsx'
 import { storeConfig, fullName } from '../data/storeConfig.js'
 import { href } from '../utils/router.js'
+import { asset } from '../utils/format.js'
 
 // Slide 1 is the store banner with its heading; the rest are uploaded offer or festive designs.
 export default function Hero() {
@@ -25,6 +26,19 @@ export default function Hero() {
     return () => clearTimeout(t)
   }, [i, paused, count])
   const s = slides[i] || slides[0]
+  // The main banner takes the same height as the first offer design, so the page does not jump.
+  const first = slides.find((x) => x.offer)
+  const firstImage = first ? (phone ? first.mobileImage : first.image) : ''
+  const [ratio, setRatio] = useState(0)
+  useEffect(() => {
+    setRatio(0)
+    if (!firstImage) return
+    let live = true
+    const img = new Image()
+    img.onload = () => live && img.naturalHeight && setRatio(img.naturalWidth / img.naturalHeight)
+    img.src = asset(firstImage)
+    return () => { live = false }
+  }, [firstImage])
   // A banner made for phones fills the whole width; without one, phones show the desktop photo.
   const own = phone && Boolean(s.mobileImage)
   const image = own ? s.mobileImage : s.image
@@ -36,7 +50,8 @@ export default function Hero() {
   }
   return (
     <section
-      className={`hero ${s.offer ? 'offer' : own ? 'own-mobile' : ''} ${count > 1 ? 'sliding' : ''}`}
+      className={`hero ${s.offer ? (!phone || s.mobileImage ? 'offer natural' : 'offer') : own ? 'own-mobile' : ''} ${count > 1 ? 'sliding' : ''}`}
+      style={!s.offer && ratio ? { minHeight: `calc(100vw / ${ratio})` } : undefined}
       onPointerEnter={(e) => e.pointerType === 'mouse' && setPaused(true)} onPointerLeave={() => setPaused(false)}
       onTouchStart={(e) => { touch.current = e.touches[0].clientX }} onTouchEnd={swipeEnd}
     >
