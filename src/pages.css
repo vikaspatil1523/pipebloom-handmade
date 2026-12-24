@@ -262,3 +262,6 @@
   .hero.own-mobile .hero-media img{object-position:center}
   .hero.own-mobile .hero-copy{z-index:1}
 }
+
+/* Home Bestsellers and New Arrivals: one row of 3 on phones, View All shows the rest */
+@media(max-width:700px){.grid.home-row>:nth-child(n+4){display:none}}

@@ -42,7 +42,7 @@ export default function Home() {
       {best.length > 0 && (
         <Reveal className="section">
           <SectionHeading title="OUR BESTSELLERS" subtitle="Handmade floral gifts for every occasion" />
-          <div className="grid">{best.map((p) => <ProductCard key={p.id} product={p} />)}</div>
+          <div className="grid home-row">{best.map((p) => <ProductCard key={p.id} product={p} />)}</div>
           <p className="more"><a className="btn outline" href={href('/best-sellers')}>VIEW ALL BEST SELLERS</a></p>
         </Reveal>
       )}
@@ -50,7 +50,7 @@ export default function Home() {
       {fresh.length > 0 && (
         <Reveal className="section tinted">
           <SectionHeading title="NEW ARRIVALS" subtitle="Fresh designs, crafted with love" />
-          <div className="grid">{fresh.map((p) => <ProductCard key={p.id} product={p} />)}</div>
+          <div className="grid home-row">{fresh.map((p) => <ProductCard key={p.id} product={p} />)}</div>
           <p className="more"><a className="btn outline" href={href('/new-arrivals')}>VIEW ALL NEW ARRIVALS</a></p>
         </Reveal>
       )}
