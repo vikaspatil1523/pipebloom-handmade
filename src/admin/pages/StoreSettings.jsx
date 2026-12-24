@@ -1,10 +1,11 @@
 import { useState } from 'react'
+import { embedUrl } from '../../utils/instagram.js'
 import { saveSettings, uploadImage } from '../api.js'
 import { ImageField, preparing, STILL_PREPARING } from '../ui.jsx'
 
 export default function StoreSettings({ data, run, fail }) {
   const s = data.settings
-  const [form, setForm] = useState(() => s && { ...s, announcements: s.announcements.join('\n') })
+  const [form, setForm] = useState(() => s && { ...s, announcements: s.announcements.join('\n'), posts: (s.instagram_posts || []).join('\n') })
   const [logo, setLogo] = useState(() => s && { url: s.logo })
   const [hero, setHero] = useState(() => s && { url: s.hero_image })
   const [busy, setBusy] = useState(false)
@@ -24,6 +25,9 @@ export default function StoreSettings({ data, run, fail }) {
     if (!/^\d{10,15}$/.test(number)) return fail('WhatsApp number needs the country code, e.g. +91 8591681621.')
     if (!/^https:\/\/(www\.)?instagram\.com\/[\w.]+\/?/.test(instagram)) return fail('Instagram URL should look like https://www.instagram.com/yourname/')
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Check the contact email.')
+    const posts = form.posts.split('\n').map((x) => x.trim()).filter(Boolean)
+    if (posts.some((x) => !embedUrl(x))) return fail('Each Instagram line must be a post or reel link, e.g. https://www.instagram.com/p/XXXX/')
+    if (posts.length && s.instagram_posts === undefined) return fail('Run supabase/06_instagram_posts.sql in Supabase first, then reload.')
     if (!logo || !hero) return fail('A logo and a banner image are required.')
     setBusy(true)
     await run(async () => {
@@ -35,6 +39,7 @@ export default function StoreSettings({ data, run, fail }) {
         free_shipping_above: Math.max(0, Math.floor(Number(form.free_shipping_above)) || 0),
         hero_heading: form.hero_heading.trim(), hero_highlight: form.hero_highlight.trim(), hero_description: form.hero_description.trim(),
         logo: logoUrl, hero_image: heroUrl,
+        ...(s.instagram_posts === undefined ? {} : { instagram_posts: posts }),
       })
       setLogo({ url: logoUrl }); setHero({ url: heroUrl })
     }, 'Settings saved. The website shows them on its next load.')
@@ -51,6 +56,7 @@ export default function StoreSettings({ data, run, fail }) {
           {input('whatsapp_number', 'WhatsApp number (with country code)', { inputMode: 'tel' })}
           {input('instagram_url', 'Instagram URL', { type: 'url' })}
           {input('contact_email', 'Contact email', { type: 'email' })}
+          <label className="wide">Instagram post or reel links for the home page (one per line, up to 8)<textarea rows={5} value={form.posts} onChange={(e) => setForm({ ...form, posts: e.target.value })} placeholder="https://www.instagram.com/p/XXXX/" /></label>
           <label className="wide">Announcement bar (one message per line)<textarea rows={3} value={form.announcements} onChange={(e) => setForm({ ...form, announcements: e.target.value })} /></label>
           {input('free_shipping_above', 'Free shipping above (₹, 0 hides it)', { type: 'number', min: 0 })}
         </section>

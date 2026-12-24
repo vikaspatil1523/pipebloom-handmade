@@ -82,7 +82,7 @@ export default function Pay() {
       {!settings ? <p className="loading">Loading payment details…</p> : !settings.upi_enabled ? (
         <div className="pay-box">
           <p>UPI payment is switched off right now. Please order on WhatsApp.</p>
-          <a className="btn" href={href('/cart')} onClick={() => savePending(null)}>Back to your order</a>
+          <a className="btn" href={href('/checkout')} onClick={() => savePending(null)}>Back to your order</a>
         </div>
       ) : (
         <div className="pay-grid">
@@ -119,7 +119,7 @@ export default function Pay() {
             {error && <p className="warning" role="alert">{error}</p>}
             <button className="btn large block" disabled={busy}>{busy ? 'Sending…' : 'I have paid, submit details'}</button>
             <p className="muted">Submit only after your UPI app shows the payment went through. Your order stays unconfirmed until we check it.</p>
-            <a className="text-btn" href={href('/cart')} onClick={() => savePending(null)}>I have not paid, go back</a>
+            <a className="text-btn" href={href('/checkout')} onClick={() => savePending(null)}>I have not paid, go back</a>
           </form>
         </div>
       )}

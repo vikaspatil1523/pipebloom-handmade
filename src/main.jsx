@@ -1,3 +1,4 @@
+import { takeReturnToken } from './utils/cashfree.js'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
@@ -20,6 +21,7 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && Date.now() - loadedAt > 60000) { loadedAt = Date.now(); loadCatalog() }
 })
 
+takeReturnToken()
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <StoreProvider>

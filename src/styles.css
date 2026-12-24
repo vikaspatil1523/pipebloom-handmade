@@ -163,3 +163,70 @@ ul,ol{list-style:none;margin:0;padding:0}
 .pay-note{background:var(--blush);border-radius:10px;padding:10px 14px;white-space:pre-wrap}
 .pay-status{font-size:17px}
 .checkout form>.btn.block+.btn.block{margin-top:10px}
+
+/* Cart, checkout and order pages */
+.cart-page,.receipt,.policy{max-width:640px;margin-inline:auto}
+.cart-page>.btn,.receipt>.btn{margin-top:10px}
+.checkout label{min-width:0}
+.summary li{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px 12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.summary img{width:72px;height:72px;object-fit:cover;border-radius:10px}
+.summary h4{margin:0}.summary p{margin:2px 0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.summary label{grid-column:1/-1;display:grid;gap:4px;font-size:12px;font-weight:600}
+.summary input,.summary textarea{width:100%;min-width:0;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;font-weight:400;background:#fff}
+.sum-row{display:flex;justify-content:space-between;margin:8px 0;font-size:14px}
+.test-banner{background:#fff3cd;border:1px solid #e6c65c;color:#6b5100;border-radius:10px;padding:10px 14px;text-align:center;font-size:14px}
+.receipt-head{text-align:center;background:linear-gradient(180deg,var(--blush),#fff);border:1px solid var(--line);border-radius:var(--radius);padding:28px 18px;color:var(--primary)}
+.receipt-head h1{margin:10px 0 6px}.receipt-head p{color:var(--muted);margin:0}
+.receipt-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;font-size:14px}
+.receipt-facts dt{color:var(--muted)}.receipt-facts dd{margin:0;text-align:right;overflow-wrap:anywhere;text-transform:none}
+.receipt-to{background:var(--blush);border-radius:10px;padding:12px 14px;font-size:14px;overflow-wrap:anywhere}
+.policy>p{white-space:pre-wrap;line-height:1.7;overflow-wrap:anywhere}
+.policy-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-size:13px}
+
+/* Order buttons, colour choice and Print Services */
+.btn.wa{background:#14764a;border-color:#14764a;color:#fff}
+.btn.wa:hover{background:#0f5c3a;border-color:#0f5c3a;color:#fff}
+.order-buttons{display:grid;gap:8px}
+.order-buttons.compact .btn{min-width:0;padding:8px 4px;font-size:12px;gap:5px}
+.card-more{display:block;text-align:center;font-size:12px;margin-top:6px}
+.colour-pick,.custom-pick{display:grid;gap:4px;font-size:12px;font-weight:600;margin-bottom:8px}
+.colour-pick select,.custom-pick textarea,.summary select,.print-form select,.print-form input,.print-form textarea{width:100%;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;font-weight:400;background:#fff}
+.card .colour-pick select{font-size:13px}
+.choose{display:grid;gap:8px}
+.print-form{max-width:560px;margin-inline:auto;display:grid;gap:12px}
+.print-form label{display:grid;gap:5px;font-size:13px;font-weight:600;min-width:0}
+.print-form p{margin:0}
+.print-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:24px}
+.print-tabs a{padding:7px 14px;border:1px solid var(--line);border-radius:999px;font-size:13px;background:#fff}
+.print-tabs a.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.print-section{margin-bottom:30px}.print-section h2{margin-bottom:12px}
+.print-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px}
+.print-card .card-media .no-photo{aspect-ratio:4/3;display:grid;place-content:center;justify-items:center;gap:8px;background:var(--blush);color:var(--primary);font-size:13px}
+.print-card p{font-size:13px;color:var(--muted)}.print-card .specs{white-space:pre-line}
+.center{text-align:center}
+.mobile-nav summary{display:flex;justify-content:space-between;align-items:center;padding:12px 4px;font-size:17px;border-bottom:1px solid var(--line);cursor:pointer;list-style:none}
+.mobile-nav summary::-webkit-details-marker{display:none}
+.mobile-nav details[open] summary svg{transform:rotate(180deg)}
+.mobile-nav details a{display:block}
+.dropdown>button.active{color:var(--primary)}
+
+.details .order-buttons{grid-template-columns:1fr 1fr}
+.details .order-buttons .btn{min-width:0;padding-inline:8px;font-size:14px}
+.details .order-buttons .cards{grid-column:1/-1}
+.swatches p{margin:0 0 8px;font-size:14px}
+.swatches>div{display:flex;flex-wrap:wrap;gap:10px}
+.swatches button{display:grid;justify-items:center;gap:4px;width:84px;padding:5px;border:1px solid var(--line);border-radius:12px;background:#fff;font:600 12px var(--sans);cursor:pointer}
+.swatches button[aria-pressed="true"]{border:2px solid var(--primary);padding:4px}
+.swatches img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+.swatches span{overflow-wrap:anywhere;padding:3px 0}
+.upi-pop{display:grid;gap:12px;padding-top:14px}
+.upi-pop p,.upi-pop figure{margin:0}
+.upi-total{font-size:30px;font-weight:700;color:var(--primary)}.upi-total small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.upi-pop .pay-qr img{display:block;width:min(240px,100%);margin-inline:auto}
+.upi-pop .pay-qr figcaption{text-align:center;font-size:12px;color:var(--muted)}
+.upi-pop .pay-id{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.upi-pop .pay-id b{display:block;overflow-wrap:anywhere}
+.insta-posts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),340px));justify-content:center;gap:16px}
+.insta-posts iframe{width:100%;height:520px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.swatches>div{align-items:flex-start}
+@media(max-width:480px){.details .order-buttons .btn{font-size:13px;gap:5px;padding-inline:6px}.details .order-buttons .btn svg{display:none}}

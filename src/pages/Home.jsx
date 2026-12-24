@@ -1,3 +1,4 @@
+import { embedUrl } from '../utils/instagram.js'
 import { ChevronRight, Instagram, Star } from 'lucide-react'
 import Hero from '../components/Hero.jsx'
 import Perks from '../components/Perks.jsx'
@@ -18,6 +19,8 @@ export default function Home() {
   const fresh = collection('isNewArrival').slice(0, 4)
   const featured = products.filter((p) => p.featured).slice(0, 4)
   const { story, reviews } = storeConfig
+
+  const posts = [...new Set((storeConfig.instagramPosts || []).map(embedUrl).filter(Boolean))].slice(0, 8)
 
   return (
     <>
@@ -103,14 +106,11 @@ export default function Home() {
 
       <Reveal className="section">
         <SectionHeading title={storeConfig.instagramHeading} subtitle={storeConfig.instagramHandle} />
-        <div className="insta">
-          {products.map((p) => (
-            <a key={p.id} href={p.instagramUrl || storeConfig.instagramUrl} target="_blank" rel="noreferrer" aria-label={`${p.name} on Instagram`}>
-              <SmartImage src={p.image} alt={p.name} position={p.imagePosition} />
-              <Instagram size={24} />
-            </a>
-          ))}
-        </div>
+        {posts.length > 0 && (
+          <div className="insta-posts">
+            {posts.map((src) => <iframe key={src} src={src} title="Instagram post from @pipebloomcreations" loading="lazy" allowFullScreen />)}
+          </div>
+        )}
         <p className="follow">
           <a className="btn large" href={storeConfig.instagramUrl} target="_blank" rel="noreferrer">
             <Instagram size={18} /> {storeConfig.instagramButton}

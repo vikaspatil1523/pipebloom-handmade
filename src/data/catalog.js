@@ -35,6 +35,7 @@ export function toProduct(row, categoryName) {
     imagePosition: '50% 50%',
     gallery: row.gallery_images || [],
     instagramUrl: '',
+    colours: row.colours || [],
     inStock: row.stock_status === 'sold_out' || row.stock_quantity === 0 ? false : row.stock_status === 'in_stock' ? true : null,
     isBestSeller: row.is_best_seller,
     isNewArrival: row.is_new_arrival,
@@ -56,6 +57,7 @@ function apply({ rows, cats, settings: s }) {
     Object.assign(storeConfig, {
       whatsappNumber: s.whatsapp_number,
       instagramUrl: s.instagram_url,
+      instagramPosts: s.instagram_posts || [],
       instagramHandle: '@' + (s.instagram_url.split('instagram.com/')[1] || '').split(/[/?]/)[0],
       contactEmail: s.contact_email,
       announcements: s.announcements,

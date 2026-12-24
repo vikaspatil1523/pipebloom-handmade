@@ -26,13 +26,14 @@ const changed = (result) => {
 export const slugify = (text) => text.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
 
 export async function loadAll() {
-  const [products, categories, settings, payment] = await Promise.all([
+  const [products, categories, settings, payment, print] = await Promise.all([
     db.from('products').select('*').order('display_order').order('created_at', { ascending: false }).limit(1000),
     db.from('categories').select('*').order('display_order').order('name'),
     db.from('store_settings').select('*').eq('id', 1).maybeSingle(),
     db.from('payment_settings').select('qr_image').eq('id', 1).maybeSingle(), // empty until 03_payments.sql is run
+    db.from('print_products').select('*').order('display_order').order('created_at'), // empty until 05 is run
   ])
-  return { products: unwrap(products), categories: unwrap(categories), settings: unwrap(settings), payment: payment.data }
+  return { products: unwrap(products), categories: unwrap(categories), settings: unwrap(settings), payment: payment.data, print: print.data }
 }
 
 export const createProduct = async (row) => unwrap(await db.from('products').insert(row).select().single())
@@ -74,7 +75,7 @@ export async function removeImages(paths) {
 }
 
 // Where each photo is shown, so that one in use is never deleted.
-export function imageUses({ products, categories, settings, payment }) {
+export function imageUses({ products, categories, settings, payment, print }) {
   const uses = new Map()
   const add = (url, label) => url && uses.set(url, [...(uses.get(url) || []), label])
   products.forEach((p) => [p.main_image, ...p.gallery_images].forEach((u) => add(u, p.name)))
@@ -82,5 +83,7 @@ export function imageUses({ products, categories, settings, payment }) {
   add(settings?.hero_image, 'Homepage banner')
   add(settings?.logo, 'Logo')
   add(payment?.qr_image, 'UPI QR code')
+  products.forEach((p) => (p.colours || []).forEach((c) => add(c.image, `${p.name} (${c.name})`)))
+  print?.forEach((p) => [p.image, ...(p.gallery || [])].forEach((u) => add(u, p.name)))
   return uses
 }

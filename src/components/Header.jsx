@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ChevronDown, Heart, Menu, Search, ShoppingBag, X } from 'lucide-react'
 import Logo from './Logo.jsx'
 import Panel from './Panel.jsx'
+import { PRINT_CATEGORIES } from '../data/print.js'
 import { categories } from '../data/catalog.js'
 import { useStore } from '../context/StoreContext.jsx'
 import { href } from '../utils/router.js'
@@ -23,6 +24,13 @@ export default function Header({ path, onSearch }) {
         <div className="dropdown">
           <button type="button">Collections <ChevronDown size={14} /></button>
           <div>{categories.map((c) => <a key={c.name} href={categoryLink(c.name)}>{c.name}</a>)}</div>
+        </div>
+        <div className="dropdown">
+          <button type="button" className={path.startsWith('/print') ? 'active' : ''} onClick={() => { window.location.hash = '/print' }}>Print <ChevronDown size={14} /></button>
+          <div>
+            <a href={href('/print')}>All print services</a>
+            {PRINT_CATEGORIES.map((c) => <a key={c.slug} href={href(`/print/${c.slug}`)}>{c.name}</a>)}
+          </div>
         </div>
       </nav>
       <Logo />
@@ -47,6 +55,11 @@ export default function Header({ path, onSearch }) {
           <a href={href('/shop')}>Shop all</a>
           <span>Collections</span>
           {categories.map((c) => <a key={c.name} className="sub" href={categoryLink(c.name)}>{c.name}</a>)}
+          <details className="print-menu">
+            <summary>Print <ChevronDown size={16} /></summary>
+            <a className="sub" href={href('/print')}>All print services</a>
+            {PRINT_CATEGORIES.map((c) => <a key={c.slug} className="sub" href={href(`/print/${c.slug}`)}>{c.name}</a>)}
+          </details>
           <a href={href('/about')}>About</a>
           <a href={href('/contact')}>Contact</a>
         </nav>

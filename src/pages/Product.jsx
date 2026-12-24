@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Heart, MessageCircle, ShoppingBag } from 'lucide-react'
+import { Heart, ShoppingBag } from 'lucide-react'
+import OrderButtons, { ColourSwatches } from '../components/OrderButtons.jsx'
+import { colourOf, setOption, useOptions } from '../utils/options.js'
 import { fullName } from '../data/storeConfig.js'
 import SmartImage from '../components/SmartImage.jsx'
 import Carousel from '../components/Carousel.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
 import { Quantity } from '../components/CartLines.jsx'
-import { openWhatsApp, productMessage } from '../utils/whatsapp.js'
 import NotFound from './NotFound.jsx'
 import { products } from '../data/catalog.js'
 import { findProduct, useStore } from '../context/StoreContext.jsx'
@@ -14,13 +15,16 @@ import { href } from '../utils/router.js'
 
 export default function Product({ id }) {
   const product = findProduct(id)
-  const { addToCart, wishlist, toggleWish, notify } = useStore()
+  const { addToCart, wishlist, toggleWish } = useStore()
+  const options = useOptions()
   const [shot, setShot] = useState(0)
   const [qty, setQty] = useState(1)
   const [zoom, setZoom] = useState(null)
   if (!product) return <NotFound />
 
-  const images = [product.image, ...(product.gallery || [])]
+  const colour = colourOf(options, product)
+  const colourPhoto = product.colours?.find((c) => c.name === colour)?.image
+  const images = [...new Set([...(colourPhoto ? [colourPhoto] : []), product.image, ...(product.gallery || [])])]
   const related = products.filter((p) => p.id !== id).sort((a, b) => (b.category === product.category) - (a.category === product.category)).slice(0, 6)
   const liked = wishlist.includes(id)
   // Mouse: zoom follows the pointer. Touch: tap to zoom, tap again to reset.
@@ -38,7 +42,7 @@ export default function Product({ id }) {
             onPointerMove={(e) => e.pointerType === 'mouse' && setZoom(point(e))}
             onPointerLeave={(e) => e.pointerType === 'mouse' && setZoom(null)}
             onPointerUp={(e) => e.pointerType !== 'mouse' && setZoom(zoom ? null : point(e))}>
-            <SmartImage key={images[shot]} src={images[shot]} alt={`${product.name} by ${fullName}`} position={product.imagePosition} eager />
+            <SmartImage key={images[shot] || images[0]} src={images[shot] || images[0]} alt={`${product.name} by ${fullName}`} position={product.imagePosition} eager />
           </div>
           {images.length > 1 && (
             <div className="thumbs">
@@ -60,15 +64,17 @@ export default function Product({ id }) {
             {product.inStock === false ? 'Sold out' : product.inStock ? 'In stock' : 'Availability confirmed on WhatsApp'}
           </p>
           {product.inStock !== false && (
-            <>
+            <div className="choose" onClick={(e) => e.target.closest('.swatches button') && setShot(0)}>
+              <ColourSwatches product={product} />
+              <label className="custom-pick">Customisation (optional)
+                <textarea rows={2} maxLength={300} value={options[id]?.custom || ''} placeholder="Ribbon, message card, wrapping…" onChange={(e) => setOption(id, 'custom', e.target.value)} />
+              </label>
               <div className="buy">
                 <Quantity value={qty} min={1} onChange={setQty} />
-                <button className="btn large" onClick={() => addToCart(id, qty)}><ShoppingBag size={17} /> Add to Cart</button>
+                <button className="btn large outline" onClick={() => addToCart(id, qty)}><ShoppingBag size={17} /> Add to Cart</button>
               </div>
-              <button className="btn outline block" onClick={() => openWhatsApp(productMessage(product, qty)) || notify('WhatsApp ordering is not set up yet.')}>
-                <MessageCircle size={17} /> Order on WhatsApp
-              </button>
-            </>
+              <OrderButtons product={product} qty={qty} />
+            </div>
           )}
           <button className="text-btn wish-text" onClick={() => toggleWish(id)}>
             <Heart size={16} fill={liked ? 'currentColor' : 'none'} /> {liked ? 'Saved to wishlist' : 'Add to wishlist'}

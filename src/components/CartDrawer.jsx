@@ -3,6 +3,7 @@ import Panel from './Panel.jsx'
 import CartLines from './CartLines.jsx'
 import ShippingNote from './ShippingNote.jsx'
 import { useStore } from '../context/StoreContext.jsx'
+import { describe, useOptions } from '../utils/options.js'
 import { money } from '../utils/format.js'
 import { openWhatsApp, orderMessage } from '../utils/whatsapp.js'
 import { href } from '../utils/router.js'
@@ -10,6 +11,8 @@ import { href } from '../utils/router.js'
 export default function CartDrawer() {
   const { cartOpen, setCartOpen, lines, count, subtotal, unpriced, notify } = useStore()
   const close = () => setCartOpen(false)
+  const options = useOptions()
+  const chosen = lines.map((l) => ({ ...l, options: describe(options, l.product) }))
   return (
     <Panel open={cartOpen} onClose={close} label="Shopping cart">
       <div className="panel-head">
@@ -27,10 +30,11 @@ export default function CartDrawer() {
           <div className="drawer-foot">
             {!unpriced && <ShippingNote subtotal={subtotal} />}
             <p className="total"><span>Subtotal</span><strong>{unpriced ? 'To be confirmed' : money(subtotal)}</strong></p>
-            <button className="btn block" onClick={() => openWhatsApp(orderMessage(lines, subtotal)) || notify('WhatsApp ordering is not set up yet.')}>
+            <a className="btn block" href={href('/checkout')} onClick={close}>Proceed to Checkout</a>
+            <button className="btn outline block drawer-alt" onClick={() => openWhatsApp(orderMessage(chosen, subtotal)) || notify('WhatsApp ordering is not set up yet.')}>
               <MessageCircle size={17} /> Order on WhatsApp
             </button>
-            <a className="btn outline block drawer-alt" href={href('/cart')} onClick={close}>Add delivery details</a>
+            <a className="text-btn" href={href('/cart')} onClick={close}>View cart</a>
             <button className="text-btn" onClick={close}>Continue shopping</button>
           </div>
         </>

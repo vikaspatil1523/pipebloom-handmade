@@ -22,11 +22,12 @@ const itemBlock = (product, qty) => {
 const compose = (body) =>
   [`Hello ${fullName}!`, 'I would like to order:', ...body, 'Please share the ordering and delivery details.'].join('\n')
 
-export const productMessage = (product, qty = 1) => compose([itemBlock(product, qty)])
+const optionLines = (options = {}) => Object.entries(options).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`)
+export const productMessage = (product, qty = 1, options) => compose([[itemBlock(product, qty), ...optionLines(options)].join('\n')])
 
 // lines = cart items; customer is added when the order form has been filled in.
 export function orderMessage(lines, total, customer) {
-  const body = [lines.map((l) => itemBlock(l.product, l.qty)).join('\n\n')]
+  const body = [lines.map((l) => [itemBlock(l.product, l.qty), ...optionLines(l.options)].join('\n')).join('\n\n')]
   if (lines.length > 1) {
     const unpriced = lines.some((l) => priceOf(l.product) == null)
     body.push('', `Grand total: ${unpriced ? 'To be confirmed' : money(total)}`)
@@ -44,6 +45,39 @@ export function orderMessage(lines, total, customer) {
   }
   return compose(body)
 }
+
+export const supportMessage = (order, status) =>
+  [`Hello ${fullName}!`, `I need help with order ${order.order_no}.`, `Payment status shown: ${status}`, `Total: ${money(order.total)}`].join('\n')
+
+export const printMessage = (o) => [
+  `Hello ${fullName}!`,
+  { order: 'I want to place a print order.', quote: 'Please send me a custom quote.', bulk: 'Bulk printing enquiry.' }[o.kind],
+  ...(o.ref ? [`Reference: ${o.ref}`] : []),
+  '',
+  `Product: ${o.product}`,
+  ...o.details.map(([k, v]) => `${k}: ${v}`),
+  ...(o.price ? [`Price shown: ${o.price}`] : []),
+  ...(o.fileState ? [`Design file: ${o.fileState}`] : []),
+  ...(o.link ? [`Design link: ${o.link}`] : []),
+  '',
+  `Name: ${o.name}`,
+  ...(o.business ? [`Business: ${o.business}`] : []),
+  `WhatsApp number: ${o.phone}`,
+  ...(o.email ? [`Email: ${o.email}`] : []),
+].join('\n')
+
+export const upiPaidMessage = (product, qty, options, total) => [
+  `Hello ${fullName}!`,
+  'I have paid by UPI. Please check and confirm my order.',
+  '',
+  itemBlock(product, qty),
+  ...optionLines(options),
+  `Amount paid (with delivery): ₹${total}`,
+  '',
+  'My name:',
+  'Delivery address:',
+  'PIN code:',
+].join('\n')
 
 // Order saved on the website and paid (or claimed paid) by UPI. Never says "paid".
 export function upiOrderMessage(order) {

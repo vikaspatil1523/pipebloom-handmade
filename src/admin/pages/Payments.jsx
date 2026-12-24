@@ -1,18 +1,22 @@
 import { useCallback, useEffect, useState } from 'react'
 import { db } from '../supabase.js'
 import { Confirm, Modal } from '../ui.jsx'
+import { gateway } from '../../data/payments.js'
 import { money } from '../../utils/format.js'
 import { SETUP_NEEDED } from './PaymentSettings.jsx'
 
-const PAY = { pending_verification: 'Pending Verification', verified: 'Verified', rejected: 'Rejected' }
+const PAY = { paid: 'Paid', pending: 'Pending', failed: 'Failed', cancelled: 'Cancelled', pending_verification: 'Pending Verification', verified: 'Verified', rejected: 'Rejected' }
+const isPaid = (o) => o.payment_status === 'paid' || o.payment_status === 'verified'
+const isTest = (o) => o.payment_method === 'gateway' && o.gateway_env !== 'production'
 const STATUS = { new: 'New Order', confirmed: 'Confirmed', processing: 'Processing', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled' }
 const when = (d) => (d ? new Date(d).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }) : '—')
-const METHOD = { upi: 'Direct UPI', gateway: 'Payment gateway' }
+const method = (o) => (o.payment_method === 'upi' ? 'Direct UPI' : `Cashfree${o.payment_mode ? ` · ${o.payment_mode.replace(/_/g, ' ')}` : ''}`)
+const reference = (o) => o.txn_ref || o.utr
 
 export default function Payments({ say, fail }) {
   const [orders, setOrders] = useState(null)
   const [missing, setMissing] = useState(false)
-  const [filter, setFilter] = useState('pending_verification')
+  const [filter, setFilter] = useState('')
   const [q, setQ] = useState('')
   const [openId, setOpenId] = useState(null)
 
@@ -27,15 +31,15 @@ export default function Payments({ say, fail }) {
   if (!orders) return <p>Loading…</p>
 
   const list = orders.filter((o) => (!filter || o.payment_status === filter) &&
-    `${o.order_no} ${o.customer_name} ${o.phone} ${o.utr || ''}`.toLowerCase().includes(q.trim().toLowerCase()))
+    `${o.order_no} ${o.customer_name} ${o.phone} ${o.email || ''} ${reference(o) || ''}`.toLowerCase().includes(q.trim().toLowerCase()))
   const open = orders.find((o) => o.id === openId)
 
   return (
     <>
       <div className="a-head"><h1>Payment Verification</h1><button className="btn outline" onClick={load}>Refresh</button></div>
-      <p className="muted">Before marking Verified, find the money in your bank or UPI app: same amount and same transaction ID. A screenshot alone can be faked.</p>
+      <p className="muted">Cashfree orders are marked Paid only after our server confirms them with Cashfree. For Direct UPI orders, check your bank before marking Verified.</p>
       <div className="a-filters">
-        <input type="search" placeholder="Order ID, name, phone or UTR" aria-label="Search orders" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input type="search" placeholder="Order ID, name, phone, email or transaction" aria-label="Search orders" value={q} onChange={(e) => setQ(e.target.value)} />
         <select value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Payment status filter">
           <option value="">All orders</option>
           {Object.entries(PAY).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
@@ -45,11 +49,12 @@ export default function Payments({ say, fail }) {
         {list.map((o) => (
           <li key={o.id} data-name={o.order_no}>
             <div className="a-info">
-              <b>{o.order_no} · {money(Number(o.total))}</b>
+              <b>{o.order_no} · {money(Number(o.total))}{isTest(o) ? ' · TEST' : ''}</b>
               <small>{o.customer_name} · {o.phone} · {when(o.created_at)}</small>
-              <small>{METHOD[o.payment_method]} · {o.utr ? `UTR ${o.utr}` : o.screenshot_path ? 'Screenshot only' : 'No payment details sent'}</small>
+              <small>{o.order_items.map((i) => `${i.name} × ${i.qty}${i.options['Preferred colour'] ? ` (${i.options['Preferred colour']})` : ''}`).join(', ')}</small>
+              <small>{method(o)} · {reference(o) ? `Ref ${reference(o)}` : o.screenshot_path ? 'Screenshot only' : 'No transaction yet'}</small>
             </div>
-            <span className={`a-chip ${o.payment_status === 'verified' ? 'on' : ''}`}>{PAY[o.payment_status]}</span>
+            <span className={`a-chip ${isPaid(o) ? 'on' : ''}`}>{PAY[o.payment_status]}</span>
             <span className="a-chip">{STATUS[o.order_status]}</span>
             <button className="btn small outline" onClick={() => setOpenId(o.id)}>View</button>
           </li>
@@ -79,6 +84,11 @@ function Order({ order: o, onClose, reload, say, fail }) {
     } else { setProblem(''); say(done) }
     await reload()
   }
+  const recheck = async () => {
+    try { await gateway('status', { token: o.access_token }); setProblem(''); say('Checked with Cashfree.') }
+    catch (x) { setProblem(x.message); fail(x.message) }
+    await reload()
+  }
   const remove = async () => {
     const { data: files } = await db.storage.from('payment-proofs').list(o.access_token)
     if (files?.length) await db.storage.from('payment-proofs').remove(files.map((f) => `${o.access_token}/${f.name}`))
@@ -86,12 +96,12 @@ function Order({ order: o, onClose, reload, say, fail }) {
     if (error || !data.length) return fail(error?.message || 'Nothing was deleted.')
     say('Order deleted.'); onClose(); await reload()
   }
-  const unpaidMoving = o.payment_status !== 'verified' && ['processing', 'shipped', 'delivered'].includes(o.order_status)
+  const unpaidMoving = !isPaid(o) && ['processing', 'shipped', 'delivered'].includes(o.order_status)
 
   return (
     <Modal title={o.order_no} onClose={onClose}>
       <dl className="a-facts">
-        <dt>Customer</dt><dd>{o.customer_name}<br /><a href={`tel:${o.phone}`}>{o.phone}</a></dd>
+        <dt>Customer</dt><dd>{o.customer_name}<br /><a href={`tel:${o.phone}`}>{o.phone}</a>{o.email && <><br /><a href={`mailto:${o.email}`}>{o.email}</a></>}</dd>
         <dt>Deliver to</dt><dd>{o.address}, {o.pincode}</dd>
         {o.note && <><dt>Note</dt><dd>{o.note}</dd></>}
         <dt>Items</dt>
@@ -100,10 +110,12 @@ function Order({ order: o, onClose, reload, say, fail }) {
             {Object.entries(i.options).map(([k, v]) => <small key={k}> {k}: {String(v)}</small>)}</div>
         ))}<div>Delivery {money(Number(o.delivery_charge))}</div></dd>
         <dt>Amount</dt><dd><b>{money(Number(o.total))}</b></dd>
-        <dt>Method</dt><dd>{METHOD[o.payment_method]}</dd>
-        <dt>Transaction ID</dt><dd>{o.utr || 'Not given'}</dd>
+        <dt>Method</dt><dd>{method(o)}{isTest(o) ? ' (TEST, no real money)' : ''}</dd>
+        <dt>Transaction reference</dt><dd>{reference(o) || 'None yet'}</dd>
+        {o.gateway_status && <><dt>Cashfree says</dt><dd>{o.gateway_status}</dd></>}
         <dt>Ordered</dt><dd>{when(o.created_at)}</dd>
-        <dt>Details sent</dt><dd>{when(o.submitted_at)}</dd>
+        {o.payment_method === 'upi' && <><dt>Details sent</dt><dd>{when(o.submitted_at)}</dd></>}
+        {o.paid_at && <><dt>Paid</dt><dd>{when(o.paid_at)}</dd></>}
         {o.verified_at && <><dt>Verified</dt><dd>{when(o.verified_at)}</dd></>}
         <dt>Payment</dt><dd><b>{PAY[o.payment_status]}</b></dd>
       </dl>
@@ -116,6 +128,7 @@ function Order({ order: o, onClose, reload, say, fail }) {
             <button className="btn small outline" disabled={o.payment_status === 'rejected'} onClick={() => setAsk('rejected')}>Mark as Rejected</button>
           </div>
         )}
+        {o.payment_method === 'gateway' && !isPaid(o) && <button className="btn small" onClick={recheck}>Check with Cashfree</button>}
         <label>Order status
           <select value={o.order_status} onChange={(e) => change({ order_status: e.target.value }, 'Order status updated.')}>
             {Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}

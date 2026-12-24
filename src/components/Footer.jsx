@@ -1,10 +1,14 @@
 import { Instagram, Mail } from 'lucide-react'
+import { usePaymentSettings } from '../data/payments.js'
+import { POLICIES } from '../data/policies.js'
 import Logo from './Logo.jsx'
 import { categories } from '../data/catalog.js'
 import { storeConfig, fullName } from '../data/storeConfig.js'
 import { href } from '../utils/router.js'
 
 export default function Footer() {
+  const pages = usePaymentSettings()?.pages || {}
+  const written = Object.entries(POLICIES).filter(([id]) => pages[id])
   return (
     <footer className="footer">
       <div className="footer-grid">
@@ -34,6 +38,7 @@ export default function Footer() {
           <p>Orders are confirmed on WhatsApp.</p>
         </div>
       </div>
+      {written.length > 0 && <p className="policy-links">{written.map(([id, title]) => <a key={id} href={href(`/policy/${id}`)}>{title}</a>)}</p>}
       <p className="copyright">© {new Date().getFullYear()} {fullName}. Made with love.</p>
     </footer>
   )

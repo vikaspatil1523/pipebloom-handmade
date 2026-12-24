@@ -1,13 +1,13 @@
-import { Heart, MessageCircle, ShoppingBag } from 'lucide-react'
+import { Heart, ShoppingBag } from 'lucide-react'
+import OrderButtons, { ColourSelect } from './OrderButtons.jsx'
 import SmartImage from './SmartImage.jsx'
 import { fullName } from '../data/storeConfig.js'
 import { useStore } from '../context/StoreContext.jsx'
 import { money, priceOf } from '../utils/format.js'
 import { href } from '../utils/router.js'
-import { openWhatsApp, productMessage } from '../utils/whatsapp.js'
 
 export default function ProductCard({ product }) {
-  const { addToCart, wishlist, toggleWish, notify } = useStore()
+  const { addToCart, wishlist, toggleWish } = useStore()
   const liked = wishlist.includes(product.id)
   const sold = product.inStock === false
   const price = priceOf(product)
@@ -38,13 +38,9 @@ export default function ProductCard({ product }) {
           <strong className={price == null ? 'ask' : ''}>{money(price)}</strong>
           {product.discountPrice != null && <del>{money(product.price)}</del>}
         </p>
-        <div className="card-actions">
-          <a className="btn small outline" href={href(`/product/${product.id}`)}>View Details</a>
-          <button className="btn small" disabled={sold}
-            onClick={() => openWhatsApp(productMessage(product)) || notify('WhatsApp ordering is not set up yet.')}>
-            <MessageCircle size={14} /> Order on WhatsApp
-          </button>
-        </div>
+        {!sold && <ColourSelect product={product} />}
+        <OrderButtons product={product} small />
+        <a className="text-btn card-more" href={href(`/product/${product.id}`)}>View Details</a>
       </div>
     </article>
   )
