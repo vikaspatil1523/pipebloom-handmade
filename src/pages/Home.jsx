@@ -1,6 +1,7 @@
 import { isPhoto } from '../utils/instagram.js'
 import { ChevronRight, Instagram, Star } from 'lucide-react'
 import Hero from '../components/Hero.jsx'
+import PopupBanner from '../components/PopupBanner.jsx'
 import Perks from '../components/Perks.jsx'
 import Reveal from '../components/Reveal.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
@@ -25,6 +26,7 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <PopupBanner />
       <Perks />
 
       <Reveal className="section">

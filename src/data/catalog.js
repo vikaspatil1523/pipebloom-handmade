@@ -58,6 +58,8 @@ function apply({ rows, cats, settings: s }) {
       whatsappNumber: s.whatsapp_number,
       instagramUrl: s.instagram_url,
       instagramPosts: s.instagram_posts || [],
+      offers: (s.offer_banners || []).filter((o) => o?.image),
+      popup: s.popup_banner || {},
       instagramHandle: '@' + (s.instagram_url.split('instagram.com/')[1] || '').split(/[/?]/)[0],
       contactEmail: s.contact_email,
       announcements: s.announcements,
