@@ -54,6 +54,8 @@ export function orderMessage(lines, total, customer, delivery) {
 export const supportMessage = (order, status) =>
   [`Hello ${fullName}!`, `I need help with order ${order.order_no}.`, `Payment status shown: ${status}`, `Total: ${money(order.total)}`].join('\n')
 
+export const trackHelpMessage = (orderNo) => `Hello ${fullName}!\nPlease share an update on my order ${orderNo}.`
+
 export const printMessage = (o) => [
   `Hello ${fullName}!`,
   { order: 'I want to place a print order.', quote: 'Please send me a custom quote.', bulk: 'Bulk printing enquiry.' }[o.kind],

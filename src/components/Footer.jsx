@@ -29,7 +29,8 @@ export default function Footer() {
           <a href={href('/shop')}>Shop all</a>
           <a href={href('/about')}>Our story</a>
           <a href={href('/wishlist')}>Wishlist</a>
-          <a href={href('/cart')}>Your order</a>
+          <a href={href('/cart')}>Your cart</a>
+          <a href={href('/track')}>Track your order</a>
         </div>
         <div>
           <h4>Say hello</h4>

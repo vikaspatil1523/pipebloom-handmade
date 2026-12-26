@@ -4,6 +4,7 @@ import SmartImage from '../components/SmartImage.jsx'
 import { useStore } from '../context/StoreContext.jsx'
 import { gateway } from '../data/payments.js'
 import { lastOrder, saveAttempt, saveLastOrder } from '../utils/cashfree.js'
+import { rememberTrack, trackPath } from '../data/tracking.js'
 import { money } from '../utils/format.js'
 import { href } from '../utils/router.js'
 import { supportMessage, whatsappLink } from '../utils/whatsapp.js'
@@ -100,6 +101,7 @@ export default function Order() {
           <a className="btn large block outline" href={href('/checkout')}>Try payment again</a>
         </>
       )}
+      {order.payment_status === 'paid' && <a className="btn large block outline" href={href(trackPath(order.order_no))} onClick={() => rememberTrack(order.order_no, c.phone)}>Track your order</a>}
       <a className={`btn large block ${order.payment_status === 'paid' ? '' : 'outline'}`} href={whatsappLink(supportMessage(order, view.label))} target="_blank" rel="noreferrer">
         <MessageCircle size={18} /> WhatsApp us about this order
       </a>

@@ -7,6 +7,8 @@ import { useDelivery } from '../data/delivery.js'
 import { useStore } from '../context/StoreContext.jsx'
 import { storeConfig } from '../data/storeConfig.js'
 import { createQuickUpiOrder, newId } from '../data/payments.js'
+import { rememberTrack, trackPath } from '../data/tracking.js'
+import { href } from '../utils/router.js'
 import { money, priceOf } from '../utils/format.js'
 import { upiLink } from '../utils/upi.js'
 import { upiPaidMessage, whatsappLink } from '../utils/whatsapp.js'
@@ -55,7 +57,11 @@ export default function UpiPopup({ product, qty, options, settings, onClose }) {
     const key = JSON.stringify([name, phone, utr, items, where])
     if (attempt.current.key !== key) attempt.current = { key, id: newId() }
     setBusy(true); setError('')
-    try { setSaved(await createQuickUpiOrder(attempt.current.id, name, phone, utr, items, where)) }
+    try {
+      const order = await createQuickUpiOrder(attempt.current.id, name, phone, utr, items, where)
+      rememberTrack(order.order_no, phone)
+      setSaved(order)
+    }
     catch (x) { setError(x.message); delivering.refresh() }
     setBusy(false)
   }
@@ -92,6 +98,7 @@ export default function UpiPopup({ product, qty, options, settings, onClose }) {
                 <p>Your order <b>{saved.order_no}</b> has been received.</p>
                 <p>{delivering.enabled ? 'You will get your delivery details soon on WhatsApp.' : 'Send us your address on WhatsApp and you will get your delivery details soon.'}</p>
                 <a className="btn large block wa" href={message(saved)} target="_blank" rel="noreferrer"><MessageCircle size={18} /> {delivering.enabled ? 'Send order on WhatsApp' : 'Send address on WhatsApp'}</a>
+                <a className="btn large block outline track-link" href={href(trackPath(saved.order_no))}>Track your order</a>
               </div>
             ) : (
               <>

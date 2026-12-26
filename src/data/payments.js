@@ -16,7 +16,7 @@ async function call(path, body, headers = { 'Content-Type': 'application/json' }
   return data
 }
 
-const rpc = (name, args) => call(`/rest/v1/rpc/${name}`, JSON.stringify(args))
+export const rpc = (name, args) => call(`/rest/v1/rpc/${name}`, JSON.stringify(args))
 export const createUpiOrder = (requestId, customer, items) => rpc('create_upi_order', { p_request_id: requestId, p_customer: customer, p_items: items })
 export const submitUpiPayment = (token, utr, screenshot) => rpc('submit_upi_payment', { p_token: token, p_utr: utr, p_screenshot: screenshot })
 

@@ -287,3 +287,20 @@
 .hero.offer.natural .hero-offer{position:static}
 .hero.offer.natural .hero-offer .smart-img{display:block;height:auto}
 .hero.offer.natural .hero-offer .smart-img img{width:100%;height:auto}
+
+/* Order tracking */
+.pay>.track-form,.pay>.track-box{text-align:left}
+.track-link{margin-top:10px}
+.track-items{font-weight:600;overflow-wrap:anywhere}
+.track-steps{list-style:none;margin:4px 0;padding:0}
+.track-steps li{display:flex;gap:12px;position:relative;padding-bottom:22px;color:var(--muted)}
+.track-steps li:last-child{padding-bottom:0}
+.track-steps li:not(:last-child)::before{content:'';position:absolute;left:17px;top:36px;bottom:0;width:2px;background:var(--line)}
+.track-steps li.done:not(:last-child)::before{background:var(--primary)}
+.track-dot{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);background:#fff}
+.track-steps .done .track-dot{background:var(--primary);border-color:var(--primary);color:#fff}
+.track-steps .now .track-dot{border-color:var(--primary);color:var(--primary)}
+.track-steps .done,.track-steps .now{color:var(--text)}
+.track-steps b,.track-steps small{display:block}
+.track-steps div{min-height:36px;display:grid;align-content:center}
+.track-courier{background:var(--blush);border-radius:10px;padding:14px;display:grid;gap:8px;overflow-wrap:anywhere}

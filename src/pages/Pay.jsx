@@ -6,6 +6,7 @@ import { useStore } from '../context/StoreContext.jsx'
 import { readPending, savePending, submitUpiPayment, uploadProof, usePaymentSettings } from '../data/payments.js'
 import { prepareImage, ACCEPT } from '../admin/images.js'
 import { upiLink } from '../utils/upi.js'
+import { rememberTrack, trackPath } from '../data/tracking.js'
 import { money } from '../utils/format.js'
 import { href } from '../utils/router.js'
 import { upiOrderMessage, whatsappLink } from '../utils/whatsapp.js'
@@ -53,6 +54,7 @@ export default function Pay() {
       const path = file ? await uploadProof(order.token, await prepareImage(file)) : ''
       await submitUpiPayment(order.token, reference, path)
       const done = { ...order, submitted: true, utr: reference, hasScreenshot: Boolean(path) }
+      rememberTrack(order.order_no, order.customer.phone)
       savePending(done); setOrder(done)
       removeOrdered(order.cart)
       window.scrollTo({ top: 0 })
@@ -69,7 +71,8 @@ export default function Pay() {
           <a className="btn large block" href={whatsappLink(upiOrderMessage(order))} target="_blank" rel="noreferrer">
             <MessageCircle size={18} /> Send order on WhatsApp
           </a>
-          <p className="muted">Please tap the button and press send, so we see your order quickly.</p>
+          <a className="btn large block outline" href={href(trackPath(order.order_no))}>Track your order</a>
+          <p className="muted">Please tap the WhatsApp button and press send, so we see your order quickly.</p>
           <button className="text-btn" onClick={() => { savePending(null); window.location.hash = '/shop' }}>Done, back to the shop</button>
         </div>
       </div>

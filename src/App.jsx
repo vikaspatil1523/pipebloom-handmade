@@ -21,6 +21,7 @@ import About from './pages/About.jsx'
 import Contact from './pages/Contact.jsx'
 import NotFound from './pages/NotFound.jsx'
 import Pay from './pages/Pay.jsx'
+import Track from './pages/Track.jsx'
 import BestSellers from './pages/BestSellers.jsx'
 import { useCatalog } from './data/catalog.js'
 import { useRoute } from './utils/router.js'
@@ -45,12 +46,12 @@ export default function App() {
   const admin = adminPath || authReturn.current
 
   useEffect(() => {
-    const title = { '/shop': 'Shop', '/best-sellers': 'Best Sellers', '/new-arrivals': 'New Arrivals', '/cart': 'Your cart', '/checkout': 'Checkout', '/print': 'Print Services', '/order': 'Your order', '/wishlist': 'Wishlist', '/about': 'About', '/contact': 'Contact', '/pay': 'Pay by UPI' }[path]
+    const title = { '/shop': 'Shop', '/best-sellers': 'Best Sellers', '/new-arrivals': 'New Arrivals', '/cart': 'Your cart', '/checkout': 'Checkout', '/print': 'Print Services', '/order': 'Your order', '/wishlist': 'Wishlist', '/about': 'About', '/contact': 'Contact', '/pay': 'Pay by UPI', '/track': 'Track your order' }[path]
     document.title = title ? `${title} | ${fullName}` : `${fullName} | ${storeConfig.category}`
     if (admin) document.title = 'Admin | ' + fullName
   }, [path, version, admin])
 
-  const pages = { '/': <Home />, '/shop': <Shop query={query} />, '/new-arrivals': <NewArrivals />, '/best-sellers': <BestSellers />, '/pay': <Pay />, '/cart': <Cart />, '/checkout': <Checkout key={query.get('buy') ? 'buy' : 'cart'} buy={query.get('buy') === '1'} />, '/print': <Print />, '/order': <Order />, '/wishlist': <Wishlist />, '/about': <About />, '/contact': <Contact /> }
+  const pages = { '/': <Home />, '/shop': <Shop query={query} />, '/new-arrivals': <NewArrivals />, '/best-sellers': <BestSellers />, '/pay': <Pay />, '/track': <Track key={query.get('order') || ''} order={(query.get('order') || '').trim().toUpperCase()} />, '/cart': <Cart />, '/checkout': <Checkout key={query.get('buy') ? 'buy' : 'cart'} buy={query.get('buy') === '1'} />, '/print': <Print />, '/order': <Order />, '/wishlist': <Wishlist />, '/about': <About />, '/contact': <Contact /> }
   const productId = path.match(/^\/product\/([^/]+)$/)?.[1]
 
   const policy = path.match(/^\/policy\/([a-z]+)$/)?.[1]

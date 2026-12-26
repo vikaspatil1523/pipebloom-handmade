@@ -29,6 +29,7 @@ export default function Header({ path, onSearch }) {
       <Logo />
       <div className="header-right">
         <nav className="nav" aria-label="More">
+          {link('/track', 'Track Order')}
           {link('/about', 'About')}
           {link('/contact', 'Contact')}
         </nav>
@@ -49,6 +50,7 @@ export default function Header({ path, onSearch }) {
           <span>Collections</span>
           {categories.map((c) => <a key={c.name} className="sub" href={categoryLink(c.name)}>{c.name}</a>)}
           <a href={href('/print')}>Print</a>
+          <a href={href('/track')}>Track your order</a>
           <a href={href('/about')}>About</a>
           <a href={href('/contact')}>Contact</a>
         </nav>

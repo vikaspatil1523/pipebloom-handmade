@@ -2,16 +2,30 @@ import { useCallback, useEffect, useState } from 'react'
 import { db } from '../supabase.js'
 import { Confirm, Modal } from '../ui.jsx'
 import { gateway } from '../../data/payments.js'
+import { trackUrl } from '../../data/tracking.js'
+import { fullName } from '../../data/storeConfig.js'
 import { money } from '../../utils/format.js'
 import { SETUP_NEEDED } from './PaymentSettings.jsx'
 
 const PAY = { paid: 'Paid', pending: 'Pending', failed: 'Failed', cancelled: 'Cancelled', pending_verification: 'Pending Verification', verified: 'Verified', rejected: 'Rejected' }
 const isPaid = (o) => o.payment_status === 'paid' || o.payment_status === 'verified'
 const isTest = (o) => o.payment_method === 'gateway' && o.gateway_env !== 'production'
-const STATUS = { new: 'New Order', confirmed: 'Confirmed', processing: 'Processing', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled' }
+const STATUS = { new: 'New Order', confirmed: 'Confirmed', processing: 'Processing', shipped: 'Shipped / Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled' }
 const when = (d) => (d ? new Date(d).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }) : '—')
 const method = (o) => (o.payment_method === 'upi' ? 'Direct UPI' : `Cashfree${o.payment_mode ? ` · ${o.payment_mode.replace(/_/g, ' ')}` : ''}`)
 const reference = (o) => o.txn_ref || o.utr
+
+// Ready-made WhatsApp text for the customer; you still press Send.
+function customerMessage(o) {
+  const line = o.order_status === 'cancelled' ? 'Your order has been cancelled.'
+    : o.payment_status === 'rejected' ? 'We could not find your payment. Please send us the payment screenshot.'
+    : o.order_status === 'delivered' ? 'Your order has been delivered. Thank you! 🌸'
+    : o.order_status === 'shipped' ? (o.courier_name || o.tracking_number || o.tracking_url ? 'Your order has been shipped. 🚚' : 'Your order is out for delivery. 🚚')
+    : o.order_status === 'processing' ? 'We are making your order now. 🌸'
+    : isPaid(o) ? 'We have received your payment and your order is confirmed. 🌸' : 'We have received your order.'
+  const parcel = o.order_status === 'shipped' ? [o.courier_name && `Courier: ${o.courier_name}`, o.tracking_number && `Tracking number: ${o.tracking_number}`, o.tracking_url].filter(Boolean) : []
+  return [`Hello ${o.customer_name},`, line, `Order number: ${o.order_no}`, ...parcel, ...(o.courier_name == null ? [] : ['', `Track your order: ${trackUrl(o.order_no)}`, 'Open it with this mobile number.']), '', fullName].join('\n')
+}
 
 export default function Payments({ say, fail }) {
   const [orders, setOrders] = useState(null)
@@ -69,6 +83,7 @@ export default function Payments({ say, fail }) {
 function Order({ order: o, onClose, reload, say, fail }) {
   const [shot, setShot] = useState('')
   const [note, setNote] = useState(o.admin_note)
+  const [parcel, setParcel] = useState({ courier_name: o.courier_name || '', tracking_number: o.tracking_number || '', tracking_url: o.tracking_url || '' })
   const [ask, setAsk] = useState(null) // 'verified' | 'rejected' | 'delete'
   const [problem, setProblem] = useState('')
 
@@ -95,6 +110,11 @@ function Order({ order: o, onClose, reload, say, fail }) {
     const { data, error } = await db.from('orders').delete().eq('id', o.id).select('id')
     if (error || !data.length) return fail(error?.message || 'Nothing was deleted.')
     say('Order deleted.'); onClose(); await reload()
+  }
+  const saveParcel = () => {
+    const values = Object.fromEntries(Object.entries(parcel).map(([k, v]) => [k, v.trim()]))
+    if (values.tracking_url && !/^https:\/\//.test(values.tracking_url)) { setProblem('The tracking link must start with https://'); return fail('The tracking link must start with https://') }
+    change(values, 'Tracking details saved.')
   }
   const unpaidMoving = !isPaid(o) && ['processing', 'shipped', 'delivered'].includes(o.order_status)
 
@@ -141,10 +161,19 @@ function Order({ order: o, onClose, reload, say, fail }) {
           </select>
         </label>
         {unpaidMoving && <p className="a-msg error">Payment is not verified for this order.</p>}
+        {o.courier_name == null ? <p className="a-msg error">To use order tracking, run supabase/12_order_tracking.sql in the Supabase SQL Editor, then reload this page.</p> : (
+          <>
+            <p className="muted">Courier details (leave empty if you deliver it yourself). The customer sees these after the status is Shipped.</p>
+            <label>Courier name<input maxLength={60} value={parcel.courier_name} onChange={(e) => setParcel({ ...parcel, courier_name: e.target.value })} placeholder="DTDC" /></label>
+            <label>Tracking number<input maxLength={60} value={parcel.tracking_number} onChange={(e) => setParcel({ ...parcel, tracking_number: e.target.value })} /></label>
+            <label>Tracking link (optional)<input type="url" maxLength={500} value={parcel.tracking_url} onChange={(e) => setParcel({ ...parcel, tracking_url: e.target.value })} placeholder="https://" /></label>
+            <div className="a-row"><button className="btn small outline" onClick={saveParcel}>Save tracking details</button></div>
+          </>
+        )}
         <label>Private note<textarea rows={2} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} /></label>
         <div className="a-row">
           <button className="btn small outline" onClick={() => change({ admin_note: note }, 'Note saved.')}>Save note</button>
-          <a className="btn small outline" href={`https://wa.me/91${o.phone}?text=${encodeURIComponent(`Hello ${o.customer_name}, this is about your order ${o.order_no}.`)}`} target="_blank" rel="noreferrer">WhatsApp customer</a>
+          <a className="btn small outline" href={`https://wa.me/91${o.phone}?text=${encodeURIComponent(customerMessage(o))}`} target="_blank" rel="noreferrer">WhatsApp customer</a>
           <button className="btn small danger" onClick={() => setAsk('delete')}>Delete order</button>
         </div>
       </div>
