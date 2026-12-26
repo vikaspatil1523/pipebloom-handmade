@@ -88,9 +88,9 @@ export default function UpiPopup({ product, qty, options, settings, onClose }) {
             {!ready && !saved ? <p className="muted">The amount and QR code appear after your delivery charge is calculated.</p> : <>
             {saved ? (
               <div className="confirm" role="status">
-                <h3>Details received</h3>
-                <p>Order <b>{saved.order_no}</b> · Payment status: <b>Pending Verification</b></p>
-                <p>Your payment is not confirmed yet. {delivering.enabled ? 'Please send us the details on WhatsApp.' : 'Send us your delivery address on WhatsApp.'}</p>
+                <h3>Thank you! Payment submitted 🌸</h3>
+                <p>Your order <b>{saved.order_no}</b> has been received.</p>
+                <p>{delivering.enabled ? 'You will get your delivery details soon on WhatsApp.' : 'Send us your address on WhatsApp and you will get your delivery details soon.'}</p>
                 <a className="btn large block wa" href={message(saved)} target="_blank" rel="noreferrer"><MessageCircle size={18} /> {delivering.enabled ? 'Send order on WhatsApp' : 'Send address on WhatsApp'}</a>
               </div>
             ) : (

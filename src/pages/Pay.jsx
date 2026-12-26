@@ -63,10 +63,9 @@ export default function Pay() {
   if (order.submitted)
     return (
       <div className="section page pay">
-        <SectionHeading as="h1" title="Payment details received" subtitle={`Order ${order.order_no}`} />
+        <SectionHeading as="h1" title="Thank you! Payment submitted 🌸" subtitle={`Order ${order.order_no}`} />
         <div className="pay-box">
-          <p className="pay-status">Payment status: <b>Pending Verification</b></p>
-          <p>Your payment is <b>not confirmed yet</b>. We will match it with our bank records and then confirm your order.</p>
+          <p>You will get your delivery details soon on WhatsApp.</p>
           <a className="btn large block" href={whatsappLink(upiOrderMessage(order))} target="_blank" rel="noreferrer">
             <MessageCircle size={18} /> Send order on WhatsApp
           </a>
